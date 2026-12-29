@@ -29,6 +29,7 @@ def component(name, store):
 
 def voice_pak(dst):
     store = {r['name'].lower(): r['store'] for r in csv.DictReader(open(J('lines/voice.csv'), encoding='utf-8-sig'))}
+    store['spsydom'] = 'bag'
     rows, blobs, at = [], [], 0
     for f in sorted(os.listdir(J('voices'))):
         n = f[:-4]

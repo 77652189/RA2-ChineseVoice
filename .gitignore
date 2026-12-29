@@ -9,3 +9,6 @@
 !/docs/
 !/*.py
 __pycache__/
+!/lines/
+/lines/*
+!/lines/zh/

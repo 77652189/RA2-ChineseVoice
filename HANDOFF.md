@@ -55,4 +55,4 @@
 ## 批量配音进度
 - 台词写在 `lines/zh/*.txt`（名字|中文|更正英文），`tools/merge_zh.py` 合进 `lines/voice.csv`；`dub.py --takes 4 --only <前缀…>` → `likeness.py` → `pick.py` → `unit_page.py`（按单位连播的抽查页）。
 - 第一批（12-28，`stars.txt`）：谭雅 itan / itap、尤里 iyur / iclo / iyup、天启 vapo、磁暴步兵 ites、基洛夫 vkir，140 句全部读对，抽查页 `work/stars_listen.html`，等用户说哪几个不像。约 1/7 的句子比原声长不少（尤里和天启语速慢），单位语音不卡时间，先不处理。
-- 嘲讽语音 70 句：IndexTTS2 续配中（`dub.py --takes 5 --only tau`）。
+- 嘲讽语音 70 句已配完（12-28），自动听写只有 tauam02 的语气词「呀嗬」听成「呀哈」，其余全对；抽查页 `work/taunt_listen.html`，等用户听。

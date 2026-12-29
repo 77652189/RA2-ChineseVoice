@@ -35,6 +35,7 @@ for i, (g, title) in enumerate(groups, 1):
     pick = []
     for k in KEYS:                                            # two of each kind: selected, move, attack; the longer ones
         pick += sorted([r for r in mine if r['name'][4:].startswith(k)], key=lambda r: -float(r['seconds']))[:2]
+    pick = pick or mine[:4]                                    # taunts have no select / move / attack
     text = ' '.join(html.escape(r['zh']) for r in pick)
     body.append(f'<tr><td>{i}</td><td><b>{title}</b><br><small>共 {len(mine)} 句。{text}</small></td>{joined([orig(r["name"]) for r in pick])}'
                 f'{joined([os.path.join(ROOT, "voices", r["name"] + ".wav") for r in pick])}</tr>')
@@ -42,5 +43,5 @@ open(out, 'w', encoding='utf-8').write(
     '<!doctype html><html lang=zh><meta charset=utf-8><title>单位配音抽查</title><style>body{font:15px "Microsoft YaHei UI",sans-serif;'
     'background:#15171b;color:#ddd;margin:24px auto;max-width:1040px;padding:0 16px}td,th{padding:10px 8px;border-bottom:1px solid #333;'
     'text-align:left}small{color:#999;line-height:1.6}audio{width:250px;height:34px}</style><h1>单位配音抽查</h1>'
-    '<p>每个单位 6 句连成一段。只要回答哪几个「不像」。</p><table><tr><th>#<th>单位<th>英文原声<th>中文配音</tr>' + '\n'.join(body) + '</table></html>')
+    '<p>每个单位几句连成一段。只要回答哪几个「不像」。</p><table><tr><th>#<th>单位<th>英文原声<th>中文配音</tr>' + '\n'.join(body) + '</table></html>')
 print(len(body), 'units')

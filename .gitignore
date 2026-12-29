@@ -1,0 +1,11 @@
+/*
+!/.gitignore
+!/README.md
+!/HANDOFF.md
+!/ra2voice/
+!/tools/
+!/tests/
+!/installer/
+!/docs/
+!/*.py
+__pycache__/

@@ -45,6 +45,6 @@ open(out, 'w', encoding='utf-8').write(
     '<!doctype html><html lang=zh><meta charset=utf-8><title>单位配音抽查</title><style>body{font:15px "Microsoft YaHei UI",sans-serif;'
     'background:#15171b;color:#ddd;margin:24px auto;max-width:1040px;padding:0 16px}td,th{padding:10px 8px;border-bottom:1px solid #333;'
     'text-align:left}small{color:#999;line-height:1.6}audio{width:250px;height:34px}</style><h1>单位配音抽查</h1>'
-    os.environ.get('NOTE', '<p>每个单位几句连成一段。只要回答哪几个「不像」。</p>') + '<table><tr><th>#<th>单位<th>英文原声'
+    + os.environ.get('NOTE', '<p>每个单位几句连成一段。只要回答哪几个「不像」。</p>') + '<table><tr><th>#<th>单位<th>英文原声'
     + ('<th>上一版' if old else '') + '<th>中文配音</tr>' + '\n'.join(body) + '</table></html>')
 print(len(body), 'units')

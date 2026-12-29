@@ -9,6 +9,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 
+ALL = '--all' in sys.argv                                    # the sound effects too: speech may hide among them
+
+
 def main(prefixes):
     import torch
     from transformers import WhisperForConditionalGeneration, WhisperProcessor
@@ -17,8 +20,9 @@ def main(prefixes):
     out = os.path.join(ROOT, 'lines', 'asr_en.json')
     done = json.load(open(out, encoding='utf-8')) if os.path.exists(out) else {}
     rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'lines', 'catalog.csv'), encoding='utf-8-sig'))
-            if (r['kind'] != 'other' or r['zh_old']) and (not prefixes or r['name'].startswith(tuple(prefixes)))]
-    todo = [r for r in rows if f"{r['game']}/{r['name']}" not in done]
+            if (r['kind'] != 'other' or r['zh_old'] or ALL) and (not prefixes or r['name'].startswith(tuple(prefixes)))]
+    seen = {k.split('/')[1] for k in done}
+    todo = [r for r in rows if r['name'] not in seen and not seen.add(r['name'])]      # shared clips are identical in both games
     proc = WhisperProcessor.from_pretrained('openai/whisper-large-v3')
     model = WhisperForConditionalGeneration.from_pretrained('openai/whisper-large-v3', dtype=torch.float16).to('cuda:0')
     for at in range(0, len(todo), 8):
@@ -36,4 +40,4 @@ def main(prefixes):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:])
+    main([a for a in sys.argv[1:] if a != '--all'])

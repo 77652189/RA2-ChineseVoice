@@ -53,7 +53,7 @@ def main():
             if key not in cache:
                 y = audio_io.load_mono(p, 16000)
                 with throttle.work():
-                    cache[key] = asr({'raw': y, 'sampling_rate': 16000}, generate_kwargs={'language': 'zh', 'task': 'transcribe', 'max_new_tokens': 200})['text']
+                    cache[key] = asr({'raw': y, 'sampling_rate': 16000}, **({'chunk_length_s': 30} if len(y) > 28 * 16000 else {}), generate_kwargs={'language': 'zh', 'task': 'transcribe', 'max_new_tokens': 200})['text']
             e = base.cer(r['zh'], cache[key])
             gaps = pauses.extra(base.trim(audio_io.load_mono(p, 16000), 16000), 16000, r['zh'])[0]
             score = e + base.PAUSE_PENALTY * gaps + max(0.0, len(x) / len(o) - 1.3)

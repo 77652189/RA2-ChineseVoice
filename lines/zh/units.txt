@@ -1,0 +1,1004 @@
+# name | 中文 | 更正后的英文（听写有误才写）；中文留空 = 保留原声
+# iarn
+iarnata|你被终结了。
+iarnatb|你已被抹除。
+iarnatc|让我给你打打气！
+iarnatd|审判日到了。
+iarnate|吃我这招，娘娘腔！
+iarnfea|有客人来了！
+iarnfeb|这里情况不妙。
+iarnfec|我们遭到攻击！
+iarnfed|又来铁血战士了！
+iarnfee||喊叫，保留原声
+iarnmod|今晚很适合散步。
+iarnmoe||语气词，保留原声
+iarnsea|你的命令，快给我。
+iarnseb|我浑身是劲。
+iarnsec|给我找个东西来终结。
+iarnsed|我准备好大干一场了。
+# icfa
+icfaata|你说了算吧。
+icfaatb|非去不可吗？
+icfaatc|这是真枪吗？
+icfaatd|我会受伤吗？
+icfafea|这身衣服我刚买的！
+icfafeb|嘿，快住手！
+icfafec|我只是开个玩笑！
+icfamoa|我能带朋友来吗？
+icfamob|好吧。
+icfamoc|走吧。
+icfamod|我脚好疼。
+icfasea|什么事？
+icfaseb|你想要什么？
+icfasec|我喜欢穿制服的男人。
+icfased|喜欢我的新发型吗？
+# icfs
+icfsata|如果非去不可。
+icfsatb|你能帮我看孩子吗？
+icfsatc|这是我的职责。
+icfsatd|为了洛马诺夫。
+icfsfea|我只是个女人。
+icfsfeb|我就知道会这样！
+icfsmoa|我排队领面包要迟到了。
+icfsmob|可我正在上班啊。
+icfsmoc|苏联女人没有休息。
+icfsmod|该动身了。
+icfssea|是。
+icfsseb|什么事？
+icfssec|我好冷。
+icfssed|你是克格勃吗？
+icfssee|什么社会啊。|What a society.
+# icia
+iciaata|我来办。
+iciaatb|我看到他了。
+iciaatc|没问题。
+iciafea|不！
+iciafeb||尖叫，保留原声
+iciafec||尖叫，保留原声
+iciamoa|好的。
+iciamob|我这就去。
+iciamoc|这太可怕了。
+iciasea|什么？
+iciaseb|啊？
+iciasec|我该怎么做？
+# icis
+icisata|开火！
+icisatb|为了大家的利益。
+icisatc|照你说的办。|I will do as you say.
+icisfea||尖叫，保留原声
+icisfeb||尖叫，保留原声
+icisfec||尖叫，保留原声
+icismoa|我这就去。
+icismob|安全吗？|Is it safe?
+icismoc|遵命照办。
+icissea|是。
+icisseb|我该去哪儿？
+icissec|您吩咐？
+icissed|是。|Da.
+# icli
+icliata|我要轰了他。
+icliatc|正在火线上。
+icliatd|听我一句劝，小子。
+icliate|你让我今天很开心。
+iclifea|子弹像下雨一样。
+iclifec|这下可陷得深了。
+iclifed|情况越来越棘手了。
+iclimoa|准备走了吗？
+iclimob|来硬碰硬吧。
+iclimoc|带着马格南出发。
+iclimod|闯过枪林弹雨。
+iclimoe|如走钢丝。|Walking the tightrope.
+icliseb|我天生就准备好了。
+iclisec|叫我哈里。
+iclised|来见见史密斯和威森。
+iclisee|点四五手枪就在枪套里。
+# icon
+iconfeb|妈妈！
+# icte
+icteata|决斗的时候到了！
+icteatb|西部第一快枪手。
+icteatc|准备拔枪。
+icteatd|让你见识见识枪法！
+ictefea|我被伏击了！
+ictefeb|是谁打我！|Where, man? Shot me!
+ictefec|我要死在这双靴子里了！
+ictemoa|我的马呢？
+ictemob|咱们走！
+ictemoc|驾，走咯。|Git along.
+ictemod|上路咯！|Hittin' the trail!
+ictesea||欢呼 Yee-haw，保留原声
+icteseb|我可不是胆小鬼。
+ictesec|喜欢我的皮带扣吗？
+ictesed|嘿，伙计！
+# iein
+ieinata|如果有必要的话。
+ieinatb|希望这有用。
+ieinatc|理论上可行。
+ieinatd|我一直想试试这个。
+ieinate|有因必有果。
+ieinfea|快回实验室！
+ieinfeb|我为什么要穿白衣服？
+ieinfec|我要为科学献身了。
+ieinfed|这可不聪明。
+ieinfee|这是谁出的主意？
+ieinmoa|啊，我明白了。
+ieinmob|哦，好的。
+ieinmoc|太妙了！
+ieinmod|我了解。
+ieinmoe|从甲地到乙地。
+ieinsea|我在这儿！
+ieinseb|我有个理论。
+ieinsec|别催我，我在思考。
+ieinsed|我的粉笔呢？
+ieinsee|是？
+# iena
+ienaata|正在分析图纸。
+ienaatb|正在研究蓝图。
+ienaatc|图纸就在我手上。
+ienafea|快带我离开这儿！
+ienafeb|我没有武器！
+ienafec|啊？
+ienamoa|是，长官。
+ienamob|出发。
+ienamoc|我不会迟到的！
+ienasea|工程师到。
+ienaseb|工具都带齐了。
+ienasec|我有专业知识。
+ienased|需要维修吗？
+# iens
+iensata|正在检查设计。
+iensatb|正在查看图纸。
+iensfea|快带我离开这儿！
+iensfeb|我没有武器！
+iensfec||喊叫，保留原声
+iensmoa|是，指挥官。
+iensmob|出发！
+iensmoc|我会去的。
+ienssea|工程师到。
+iensseb|工具就绪。
+ienssec|资料在我手上。
+# ieny
+ienyata|建筑不错嘛。
+ienyatb|花不了多少时间。
+ienyatc|该重新刷漆了。
+ienyatd|我正在忙。
+ienyate|正在查看平面图。
+ienyfea|救救我们！
+ienyfeb|我只是个工程师。
+ienyfec|我受伤了！
+ienyfed|我的工具丢了！
+ienyfee|嘿，好疼！
+ienymoa|一切顺利。
+ienymob|哪里出问题了？
+ienymoc|要帮忙吗？
+ienymod|我去调查。
+ienymoe|修理工出动。
+ienysea|有问题吗？
+ienyseb|我的工具任你使用。
+ienysec|我能帮什么忙？
+ienysed|我是你的修理工。
+ienysee|技术员值班中。
+# ifla
+iflaata|防空炮攻击！
+iflaatb|场面会很难看。
+iflaatc|死亡之云。
+iflaatd|来点防空炮？|A little flak?
+iflafea|炮火太密，我看不见！
+iflafeb|他们在打我！
+iflafec|救救我，洛马诺夫！
+iflafed|我只有一个人啊！
+iflamoa|是。
+iflamob|我这就去。
+iflamoc|出发。
+iflamod|这炮真重。
+iflasea|防空步兵报到。
+iflaseb|就绪。
+iflasec|有命令吗，同志？
+iflased|至少我还有份工作。
+# iggi
+iggiata|他是我的了。
+iggiatb|他们想打架？
+iggiatc|我们来收拾他。
+iggiatd|我盯死他了！
+iggiate|来干一架吧。
+iggifea|他们攻势不停。
+iggifeb|我需要医护兵！
+iggifec|火力太猛了！
+iggifed|我伤得很重！|I'm hit bad!
+iggifee|我撑不住了！
+iggifef|他们都压到我头上了！
+iggimoa|快走！
+iggimob|马上去，长官！
+iggimoc|转移阵地！
+iggimod|明白，长官。
+iggimoe|我们出发！
+iggisea|坦克不是对手。
+iggiseb|谁也碾不垮我们。
+iggisec|让他们看看我们的厉害！
+iggised|坚如磐石，长官！
+iggisee|已就位，长官。
+iggisef|长官，是，长官！
+# igia
+igiata|进攻！
+igiatb|没问题。
+igiatc|发现敌人！
+igiatd|干吧！
+igiate|挖好掩体。
+igiatf|安全第一，长官！
+# igif
+igifea|我们被压制了！
+igifeb|我们遭到攻击！
+# igim
+igimoa|出发！
+igimob|明白。
+igimoc|马上到！
+igimod|跑步前进！
+igimoe|行动中！
+igimof||HUAH 口号，保留原声
+# igis
+igisea|长官！是，长官！
+igiseb|就绪！
+igisec|准备妥当，长官！|Squared away, sir!
+igised|命令？
+igisee|来点行动怎么样？
+igisef|没问题！
+# iini
+iiniata|净化之焰。
+iiniatb|我不需要火柴。
+iiniatc|集中能量。
+iiniatd|正在集中能量。
+iiniate|看，不用手！
+iiniatf|枪太麻烦了。
+iinifea|赐我力量，尤里！|Give me strength, Yuri!
+iinifeb|火势失控了！
+iinifec|很难集中精神！
+iinifed|我的命属于尤里！
+iinifee|不信者！
+iinimoa|正在学习此道。
+iinimoc|伟大的尤里万岁。
+iinimod|请开导我。
+iinimoe|我明白。
+iinisea|尤里是主人。
+iiniseb|我只是个学生。
+iinisec|要学的还很多。
+iinisee|他把我们教得很好。
+# ilas
+ilasata|正在追踪目标。
+ilasatb|光束强度已锁定。
+ilasatc|激光满功率。
+ilasatd|把他们清出去。
+ilasate|激光表演时间到。
+ilasfea|我们需要更多经费！
+ilasfeb|很难操控！
+ilasfec|真空服要坏了！
+ilasfed|燃料电池受损！
+ilasmoa|火箭背包充能完毕。
+ilasmob|助推器启动。
+ilasmoc|调整推进器！
+ilasmod|燃料配比已优化。
+ilasmoe|又轻又快。
+ilassea|重力服已穿好。
+ilasseb|宇航员报到。
+ilassec|重力？那是什么？
+ilassed|压力正常。|Pressure gauge is normal.
+ilassee|俄罗斯太空王牌。
+# irom
+iromata|终于来了！
+iromatb|到前线去！
+iromatc|粉碎他们，消灭他们！
+iromatd|弱者必须死。
+iromate||大笑，保留原声
+iromfea|你好大的胆子！
+iromfeb|这笔账我会跟你算。
+iromfec|噢，俄罗斯祖国！
+iromfed|我不能死！
+iromfee|快救我！
+irommoa|我会考虑的。
+irommob|按我自己的步调来。
+irommoc|走向胜利！
+irommod|为了苏联的荣耀！
+irommoe|这双靴子太紧了。
+iromsea|我可是总理，知道吧。
+iromseb|我得考虑我的历史地位。
+iromsec|往哪边走，同志？
+iromsee|带我去安全的地方。
+# isea
+iseaata|敌人在我瞄准镜里。
+iseaatb|干掉他了。
+iseaatc|这太容易了。
+iseaexa|特别快递！
+iseaexb|要炸塌了！
+iseaexc|好好干一场吧！
+iseamoa||HOORAH 口号，保留原声
+iseamob|掩护我。
+iseamoc|去游个泳怎么样？
+iseasea|海豹部队就绪。|SEAL ready.
+iseaseb|找我就对了。
+iseasec|C4 炸药来敲门了。
+iseased|谁是你老爸？
+# isec
+isecata|她不该出现在这里。
+isecatb|他是个威胁。
+isecatc|不留活口。
+isecatd|格杀勿论。
+isecate|正在执行任务。
+isecmoa|正在确保区域安全。
+isecmob|正在扫描周边。
+isecmoc|马上去，长官。
+isecmod|任务已收到。
+isecsea|我来挡子弹。
+isecseb|特工已就位。
+isecsec|特勤局在此。
+isecsed|需要护送吗？
+isecsee|有任务吗，长官？
+isecsef|你的权限是几级？
+# isl1
+isl1ata|我只是个奴隶。
+isl1atb|这铲子能行吗？
+isl1atc|我真的不是战士，你知道的。
+isl1atd|这样能换来我的自由吗？
+isl1ate|我以为我只要挖矿就行！
+isl1fea|我只有这把铲子！
+isl1feb|他们在攻击我！
+isl1fec|谁来救救我！
+isl1fed|这不公平！
+isl1fee||喊疼，保留原声
+isl1haa|我在挖！
+isl1hab|好啦，好啦。
+isl1hac|这东西很重的。
+isl1had|这活儿真累！
+isl1hae|知道啦，知道啦。
+isl1moa|我脚好疼。
+isl1mob|你说什么都行。
+isl1moc|我现在能回家了吗？
+isl1mod|好吧。
+isl1moe|干活，干活，干活。
+isl1sea|我能去上个厕所吗？
+isl1seb|我也有过好日子。
+isl1sec|我好几天没吃饭了。
+isl1sed|又怎么了？
+isl1see|别打我。
+isl1sef|是，主人。
+# isl2
+isl2ata|报仇的时候到了！
+isl2atb|我的铲子就在这儿！
+isl2atc|他们把我逼急了！
+isl2atd|冲啊！
+isl2ate|抡起来了！
+isl2fea|哎哟！
+isl2feb|嘿，住手！
+isl2fec|你弄疼我了！
+isl2fed|这不公平！
+isl2fee|你欺负人！
+isl2moa|当然。
+isl2mob||哼歌，保留原声
+isl2moc|我还需要这把铲子吗？
+isl2mod|你说什么都行。
+isl2moe|嗯，好吧。
+isl2sea|我能做什么？
+isl2seb|给口饭吃就干活。
+isl2sec|自由真美好！
+isl2sed|要我帮忙吗？
+isl2see||叹气，保留原声
+# isly
+islyata|你也没多厉害。
+islyatb|你要战争？那就给你！
+islyatc|你带裹尸袋了吗？|Did you bring body bags?
+islyatd|你算什么东西。
+islyate|你是病，我就是药。
+islyfec|他们打得真狠。
+islyfed|这情况可不妙啊！
+islyfee|嘿，来帮个忙怎么样？
+islymoa|我会坚持到底。|I'm going the distance.
+islymob|唷，我就去。
+islymoc|花式步法。
+islymod|那当然。
+islymoe|好，听起来像个计划。
+islysea||唷，保留原声
+islyseb|我是你最可怕的噩梦。|I'm your worst nightmare.
+islysec|准备好打第一回合了。
+# isni
+isniata|干掉他。
+isniatb|他在我瞄准镜里。
+isniatc|他死定了。
+isnifea|快找掩护！
+isnifeb|我需要支援！
+isnifec|靠得太近了！
+isnimoa|正在前往制高点。
+isnimob|给我清楚的视野就行。
+isnimoc|我就爱蹲点。
+isnimod|让我靠近点就行。
+isnimoe|正在就位。
+isnisea|狙击手就绪。
+isniseb|给我个目标。
+isnisec|给我个任务。
+isnised|干掉他？
+# iter
+iterata|再见了，朋友们。
+iteratb|热辣辣的木瓜来啦！
+iteratc|为了共和国！
+iteratd|叛徒必须消灭！|Traitors must be eliminated!
+iterfea|带我回哈瓦那！
+iterfeb||喊叫，保留原声
+iterfec|我被发现了！
+itermoa|走吧，伙计们！
+itermob|马上到！
+itermoc|我自愿前往。
+itersea|你有什么条件？
+iterseb|我们必须反抗！
+itersec|需要走私犯吗？
+# vaeg
+vaegata|把他们打下来。
+vaegatb|火箭映红天空。
+vaegatc|释放盟军的怒火。
+vaegatd|发射热追踪导弹。
+vaegate|正在肃清天空。
+vaegatf|全员就位。
+vaegatg|正在发射热追踪导弹。
+vaegath|目标已确认。
+vaegmoa|导航系统已设定。
+vaegmob|正在根据洋流调整。
+vaegmoc|正在水域中航行。
+vaegmod|正在标定航线。
+vaegmoe|舵已就位。
+vaegsea|正在搜索敌机。
+vaegseb|宙斯盾报到。
+vaegsec|盟军舰队的守护者。
+vaegsed|盟军巡洋舰就绪。
+vaegsee|导弹系统运作正常。
+# vair
+vairata|大黄蜂升空。
+vairatb|开始攻击航程。
+vairatc|放出机群！
+vairatd|海军航空队正在交战。
+vairate|发现目标。
+vairmoa|正在绘制航线。
+vairmob|慢而稳。
+vairmoc|保持航向。
+vairmod|新航向已设定。
+vairmoe|坐标已确认。
+vairsea|航空母舰回应。
+vairseb|飞行甲板已清空。
+vairsec|舰载机准备起飞。
+vairsed|盟军海军的骄傲。
+vairsee|舰队中最大的战舰。
+# vbat
+vbatatb|开火！
+vbatatc|自由开火！|Fire at will!
+vbatatd|消灭他们！
+vbatate|我们会碾碎他们！
+vbatmoa|没什么能阻挡我们！
+vbatmob|冲锋！|CHARGE!
+vbatmoc|正在出动！
+vbatmod|滚滚雷霆！
+vbatmoe|让我们大干一场！
+vbatsea|准备战斗！
+vbatseb|战斗要塞严阵以待！
+vbatsec|杀出一条血路！
+vbatsed|贴近了打。
+vbatsee|我们会踏平敌人！
+vbatsef|让部队上车吧！
+# vble
+vbleata|机枪手就位。|Gunner in position.
+vbleatb|轻松的目标。
+vbleatc|我们干掉他。
+vbledia|弹射！弹射！
+vbledib|跳伞！
+vbledic|我们要坠机了。
+vblemoa|命令已收到。
+vblemob|飞行途中。
+vblemoc|正在校准空速。
+vblesea|战机报到。
+vbleseb|待命中。
+vblesec|听候差遣。
+vblesed|黑鹰战机报到。
+vblesee|飞鹰中队。
+vblesef|韩国最精锐的。|Korea's finest.
+# vblh
+vblhata|见敌就开火。
+vblhatb|正在开路。
+vblhatc|降落区有敌火。
+vblhatd|正在扫倒他们。
+vblhmoa|正在机动。
+vblhmob|明白。
+vblhmoc|正在飞行途中。
+vblhmod|视野清晰。
+vblhsea|需要搭机吗？
+vblhseb|空中运输就绪。
+vblhsec|接上他们，放下他们。
+vblhsed|你有什么要求？
+# vboo
+vbooa1a|正在锁定导弹坐标。
+vbooa1b|导弹准备发射。
+vbooa1c|导航系统检查完毕。
+vbooa1d|他们绝对想不到。
+vbooa1e|尤里会骄傲的。
+vbooa1f|让导弹飞吧！
+vbooa2a|鱼雷已装填！
+vbooa2b|这一发必沉。
+vbooa2c|开火！
+vbooa2d|把他们拉到我们这一层！
+vbooa2e|开始发射。
+vbooa2f|喂鲨鱼吧！
+vboomoa|正在调整雷达。
+vboomob|正在检查洋流。
+vboomoc|螺旋桨系统启动。
+vboomod|全速前进。
+vboomoe|向前推进。
+vboosea|雷鸣潜艇系统运作正常。
+vbooseb|保持位置和深度。
+vboosec|深海潜艇待命中。
+vboosed|引擎准备完毕。
+vboosee|气压已稳定。
+# vcho
+vchoa1a|装上弹链！
+vchoa1b|给他点辣椒尝尝！
+vchoa1c|发现目标。
+vchoa1d|把他们全部扫倒。
+vchoa1e|机枪开火！|Guns unleashed!
+vchoa2a|该下冰雹了。
+vchoa2b|正在部署大炮。
+vchoa2c|坐标已确认。
+vchoa2d|正在设定弹道。
+vchoa2e|自由开火。
+vchomoa|正在进入。
+vchomob|正在运送攻城武器。
+vchomoc|我们拿下这片区域。
+vchomod|空速最大。
+vchomoe|正在寻找空地。
+vchosea|武装直升机报到。|Siege Chopper checking in.
+vchoseb|大炮在我们手上。
+vchosec|准备部署。
+vchosed|空中火炮。
+vchosee|所有系统运作正常。
+# vchr
+vchrgoa|我马上就到。
+vchrgob|一眨眼的工夫。
+vchrgoc|一会儿就到。
+vchrgod|把这些东西卸了吧！
+vchrgoe|回家咯。
+vchrhaa|钞票眨眼就到手。
+vchrhab|已经存进银行了。
+vchrhac|采矿中。
+vchrhad|啊，在那儿呢。
+vchrhae|超时空车队，出发咯！
+vchrmoa|永远准时。
+vchrmob|哦是的，我同意。
+vchrmoc|好的。
+vchrmod|没问题，长官。
+vchrmoe|当然！
+vchrsea|哦，你好，长官。
+vchrseb|随时就绪！
+vchrsec|超时空采矿车前来报到。
+vchrsed|日安，指挥官。
+vchrsee|全天候服务。
+# vdem
+vdemata|为了我的人民！
+vdematb|我准备好牺牲了！
+vdematc|那里会变成冒烟的弹坑！
+vdematd|别等我了！
+vdemate||呐喊，保留原声
+vdemmoa|有去无回！
+vdemmob|如你所愿。
+vdemmoc|小心颠簸！
+vdemsea|我的卡车装满了！
+vdemseb|去送个货吧！
+vdemsec|我会为大家报仇！
+vdemsed|要不你来开？
+# vfla
+vflaata|防空炮开火。|Firing flak.
+vflaatb|防空炮，放！
+vflaatc|撕碎他们！
+vflaatd|用防空炮打下来！|Flak them down!
+vflaate|炮弹已装填。
+vflamoa|正在行进！
+vflamob|我来执行这项行动。
+vflamoc|正在靠近。
+vflamod|机动中！
+vflamoe|正在开路。
+vflasea|装甲运兵车就绪。
+vflaseb|准备运输！
+vflasec|把天空清干净。
+vflased|你有计划吗？
+vflasee|任务是什么？
+# vflo
+vfloata|他们只是干扰。
+vfloatb|他们挡了我们的路。
+vfloatc|激光束就绪。
+vfloatd|准备摧毁。
+vfloate|他们没什么值钱的东西。
+vflomob|悬浮装置已启动。
+vflomoc|平稳飞行。
+vflomod|旋转离开。
+vflomoe|飞碟飞行中。
+vflosea|尤里的讨债公司。
+vfloseb|我们来转移一些资产。
+vflosec|吸取装置就绪。
+vflosed|欢迎捐款。
+vflosta|他们的系统很脆弱。
+vflostb|我想提一笔款。
+vflostd|尤里感谢他们的支持。|Yuri thanks them for their support.
+vfloste|他们该交税了。
+vflostf|他们会慷慨奉献的。
+# vgat
+vgatata|该给他们缝上几针铅弹了！|Time for some lead stitching!
+vgatatb|让炮管转起来！|(unclear) Start up the ...!
+vgatatc|扫倒他们！|Mow them down!
+vgatatd|让子弹飞吧！
+vgatate|来场弹壳雨怎么样？
+vgatatf|让炮管加速！
+vgatmoa|正在扫描地平线！
+vgatmob|出发！
+vgatmoc|我天生就是干这行的！
+vgatmod|越来越快！
+vgatmoe|带上机炮去转一圈！
+vgatsea|把天空清干净！
+vgatseb|炮管已冷却，准备就绪。|Gun barrels cooled and ready.
+vgatsec|正在装填弹链！
+vgatsed|我爱火药的味道。
+vgatsee|机炮准备全自动射击。
+# vgrs
+vgrsata|发现目标。
+vgrsatb|遭遇敌人。
+vgrsatc|我们会埋葬他们。
+vgrsatd|进攻！
+vgrsmoa|位置已确认。
+vgrsmob|出发。
+vgrsmoc|正在转移阵地。
+vgrssea|车辆报到。
+vgrsseb|就绪，同志。
+vgrssec|等待命令。
+# vhoa
+vhoamoa|我们上路了。
+vhoamob|走风景好的路线吧。
+vhoamoc|要停下来拍照吗？
+vhoamod|景色真美！
+vhoamoe|享受旅程吧。
+vhoasea|欢迎登船。
+vhoaseb|今天过得好吗？
+vhoasec|来场冒险怎么样？
+vhoased|靠窗的座位多的是。
+vhoasee|看看乡间风光。
+# vhos
+vhosmoa|别太靠近战场。
+vhosmob|安全第一。
+vhosmod|正在查看地图。
+vhosmoe|正在规划航线。
+vhossea|我可没有武装，你知道的。
+vhosseb|有人要搭船吗？
+vhossec|你要去哪儿？
+vhossed|渡船准备载客。
+vhossee|我们去远足吧。
+# vhoy
+vhoymoa|我服从。
+vhoymob|是。
+vhoymoc|运输艇行进中。
+vhoymod|尤里命令我。
+vhoymoe|你的命令。
+vhoysea|我忠于尤里。
+vhoyseb|心灵军团的运输工具。
+vhoysec|涡轮已清空。
+vhoysed|运输艇听候差遣。
+vhoysee|等候尤里的意念。
+# vifv
+vifvata|这发必中。
+vifvatb|我们逮到他了。
+vifvatc|当然。
+vifvatd|正在解决他们。
+vifvate|狠狠打他们！
+vifvmoa|又轻又快。
+vifvmob|为速度而生。
+vifvmoc|出发！
+vifvmod|好嘞。
+vifvmoe|运转顺畅。
+vifvmof|吃我的灰吧！
+vifvsea|一切都能装上。
+vifvseb|步兵战车就绪。
+vifvsec|需要改装吗？
+vifvsed|我们可以调整。
+vifvsee|变形面板运作正常。
+vifvsef|干这行的家伙。
+# vint
+vintata|准备攻击。
+vintatb|掩护我后方。
+vintatc|他们在我们雷达上。
+vintatd|我们进去了。
+vintate|仪器已锁定。
+vintdia|弹射！弹射！
+vintdib|跳伞！
+vintdic|我们要坠机了！
+vintmoa|推进器启动。
+vintmob|正在改变航向。
+vintmoc|像风一样。
+vintmod|照办。|Wilco.
+vintsea|战机报到。
+vintseb|频道畅通。
+vintsec|目的地？
+vintsed|飞行员报到。
+# vlas
+vlasata|来弄点废铁。
+vlasatc|我们能打垮他们。
+vlasatd|狩猎开始了。
+vlasate|他们逃不掉的。
+vlasatf|向尤里低头。
+vlasatg|准备挨鞭子吧。
+vlasmoa|加快速度。
+vlasmoc|带我去前线。
+vlasmod|战斗在哪儿？
+vlasmof|是，尤里先生。
+vlassed|我们会突破过去。
+vlassef|狂风坦克就绪。
+vlasseg|尤里的坦克师。
+# vmag
+vmagata|把他们拉过来！
+vmagatb|此处要收过路费。
+vmagatc|线圈正在充能。
+vmagatd|把他们拉近一点。
+vmagate|最大充能。
+vmagatf|敌人已锁定。
+vmagmoa|正在变换磁极。
+vmagmob|异性相吸。
+vmagmoc|我们不需要指南针。
+vmagmod|我的力量无法抗拒。
+vmagmoe|正在进入射程。
+vmagsea|磁电坦克待命中。
+vmagseb|磁场正在生成。
+vmagsec|需要一点力量吗？
+vmagsed|发电机就绪。
+vmagsee|给我指个正确的方向。
+# vmas
+vmasata|来场头脑风暴吧。
+vmasatb|不会有痛苦的。
+vmasatc|加入我们吧。
+vmasatd|他们会明白的。
+vmasate|他们的心灵将得到安息。
+vmasatf|让我们集中思绪。
+vmasmoa|精神控制车出动。
+vmasmob|去交些朋友吧。
+vmasmoc|我们在执行外交任务。
+vmasmod|那些傻瓜在哪儿？
+vmasmoe|我们一直在寻找新想法。
+vmassea|我就是主脑。
+vmasseb|集体思考。
+vmassec|进入智囊团。
+vmassed|浪费头脑是件可怕的事。
+vmassee|脑波就绪。
+vmassef|来场心灵的交流吧。
+# vmca
+vmcamoa|要在那边展开吗？
+vmcamob|去找块平地吧。
+vmcamoc|选址是关键。
+vmcamod|要换新地点吗，指挥官？
+vmcamoe|好戏上路咯。
+vmcamof|装好车，出发咯。
+vmcasea|打包完毕，准备就绪。
+vmcaseb|材料已检查完毕。
+vmcasec|蓝图就绪，长官。
+vmcased|盟军图纸在手。
+vmcasee|我们开张吧。
+vmcasef|有什么指示？
+# vmcs
+vmcsmoa|尽快赶到。
+vmcsmob|正在运送材料。
+vmcsmoc|正在搬运建筑设备！
+vmcsmod|是，同志。
+vmcsmoe|正在转移。
+vmcssea|苏联基地车。
+vmcsseb|准备部署。
+vmcssec|建设苏维埃帝国！
+vmcssed|机动建设中心。
+vmcssee|基地车报到。
+# vmcy
+vmcymoa|正在转移建筑工地。
+vmcymob|你想在哪里建基地？
+vmcymoc|正在运送建材。
+vmcymod|为了尤里的军队。
+vmcymoe|遵命照办。
+vmcysea|我们为尤里而建。
+vmcyseb|是，主人。
+vmcysec|你的重建公司。
+vmcysed|尤里是总建筑师。
+vmcysee|我们在哪里建基地？|Where shall we make base?
+# vmig
+vmigmoa|米格战机正在路上。
+vmigmob|空袭已确认。
+# vmir
+vmirata|惊喜！
+vmiratb||笑声，保留原声
+vmiratc|偷袭！
+vmiratd|垃圾场又多了一个。
+vmirate|该伏击了。
+vmirmoa|低调行事。
+vmirmob|自然一点。
+vmirmoc|悄悄前进。
+vmirmod|正在潜行。
+vmirmoe|换个地方种。
+vmirmof|开始移动。
+vmirmog|现在看得见我，等下就看不见了。
+vmirsea|凶猛、翠绿、无影无踪。
+vmirseb|这些树很可爱吧？
+vmirsec|完美的藏身处。
+vmirsed|自然保护区。
+vmirsee|要乘凉吗？
+vmirsef|这里只有我们这些树。
+# vpri
+vpriata|放大器已启动。
+vpriatb|正在计算反射弧度。
+vpriatc|正在解算目标坐标。
+vpriatd|正在增强光线轨迹。
+vpriate|正在聚焦光能。
+vprimoa|正在补偿地形起伏。
+vprimob|正在估算折射误差。
+vprimoc|位置数据已收到。
+vprimod|新坐标处理完毕。
+vprimoe|正在重新调整稳定器。
+vprisea|光棱坦克就绪，长官。
+vpriseb|屈光管路已清空。
+vprisec|透镜转换器运作正常。
+vprised|光棱感应器稳定。
+vprisee|面板已充能。
+# vsco
+vscoata|他们想尝尝防空炮，嗯？
+vscoatb|希望他们会游泳！
+vscoatc|我看到他们了。
+vscoatd|大海可是很危险的地方。
+vscoate|我们来兴风作浪！
+vscomoa|越快越好！
+vscomob|周末度假咯。
+vscomoc|正在顺流而行。
+vscomod|听起来不错。
+vscomoe|乘风破浪！
+vscosea|水很暖和，对吧？
+vscoseb|需要点速度吗？
+vscosec|这里钓鱼不错！
+vscosed|好天气，适合出海！
+vscosee|我爱我的船！
+# vsla
+vslaata|这一切都属于尤里。
+vslaatb|滚开，小偷！
+vslaatc|把这些害虫赶走！
+vslaate|保卫矿石！|Defend the ore!
+vslahaa|挖！快挖！
+vslahab|铲子动起来！
+vslahac|再快点，小奴隶们！
+vslahad|我们还需要更多！
+vslahae|开始干活吧！
+vslamoa|奴隶很便宜！
+vslamob|正在转移采矿作业。
+vslamoc|采矿可不是娘娘腔干的！
+vslamod|去捞钱吧！
+vslamoe|我下班了吗？
+vslamof|这是男人的工作。
+vslasea|尤里的采矿设施报到。|Yuri's mining facility reporting.
+vslaseb|工头在此。
+vslasec|让这些蛆虫干活去！
+vslased|在这里我们弄得可脏了。
+vslasee|矿石处理器运作中。|Ore processors working.
+vslasef|我的奴隶准备好了。
+vslaseg|我们有很多活要干。
+# vsub
+vsubata|击沉他们！
+vsubatb|目标已核实。
+vsubatc|鱼雷发射！
+vsubatd|发射鱼雷！
+vsubate|他在我们瞄准镜里。
+vsubmoa|静音航行。
+vsubmob|他们不会发现我们靠近。
+vsubmoc|无声潜行。|(unclear) ... stealth.
+vsubmod|下潜！|Dive!
+vsubmoe|正在查看潜望镜。
+vsubsea|台风级攻击潜艇。
+vsubseb|越有压力越出色。
+vsubsec|鱼雷已装填！
+vsubsed|滴水不漏，同志。
+vsubsee|嘘，他们可能就在附近。
+# vtan
+vtanata|撞车大赛开始。
+vtanatb|看看谁更硬。
+vtanatc|一片一片拆。|Piece by piece.
+vtanatd|只剩下一堆废铁。
+vtanate|那也叫装甲？
+vtanmoa|正在就位。
+vtanmob|前进。
+vtanmoc|在战场上。
+vtanmod|向前推进。
+vtansea|坦克杀手报到。
+vtanseb|没有打不穿的装甲。
+vtansec|先过我这关再说！
+vtansed|没有我打不垮的坦克！
+vtansee|德国的精锐。
+# vtes
+vtesata|免费接电！
+vtesatb|额外电力不收费。|No charge for extra power.
+vtesatd|准备迎接大停电吧。
+vtesate|需要加点电吗？
+vtesmoa|正极。
+vtesmob|高效又清洁。
+vtesmoc|最大功率！
+vtesmod|这激起了我的好奇心。
+vtesmoe|绝不浪费。
+vtessea|发电机嗡嗡作响。
+vtesseb|为毁灭而接线。
+vtessec|电容器已充满。
+vtessed|力量在我手中。
+vtessee|正在读取电表。
+# vv3l
+vv3lata|导弹发射已确认。
+vv3latb|弹道已设定。
+vv3latc|点火成功。
+vv3latd|寄出航空信！
+vv3late|弹头已就绪！
+vv3lmob|正在前往新位置。
+vv3lmoc|正在前往新发射点。
+vv3lmod|请别靠太近！
+vv3lmoe|转移阵地！
+vv3lsea|准备发射！
+vv3lseb|为毁灭而武装！
+vv3lsec|火箭已加注燃料，就绪！
+vv3lsed|V三发射车。
+vv3lsee|我们保持距离吧。
+# vwaa
+vwaaata|发现敌人。
+vwaaatb|进攻！
+vwaaatc|各就战位！
+vwaamoa|全速前进。
+vwaamob|主引擎启动。
+vwaamoc|舵已转向新航向。
+vwaamod|是，指挥官。
+vwaamoe|稳住航行。
+vwaasea|盟军舰艇报到。
+vwaaseb|导航系统就绪。
+vwaasec|舰长在舰桥。
+vwaased|待命中。
+# vwar
+vwarata|发起攻击！
+vwaratb|保护矿石！
+vwaratc|干掉他们！
+vwaratd|他们是个威胁！
+vwarate|让他们尝尝厉害！
+vwarhaa|人人平等分配。
+vwarhab|让矿石运个不停！
+vwarhac|是，这个用得上！
+vwarhad|看来是个采矿的好地方。
+vwarmoa|正在转移作业。
+vwarmob|马上去，同志。|At once, comrade.
+vwarmoc|为了苏联人民！
+vwarmod|为事业服务。
+vwarmoe|是，将军同志。
+vwarsea|武装采矿车在此。
+vwarseb|工人阶级的骄傲。
+vwarsec|建设苏联经济！
+vwarsed|让俄罗斯强大！
+vwarsee|我们有武装！
+# vwas
+vwasata|发现目标。
+vwasatb|自由开火！
+vwasatc|靠近，开火！|Close and fire!
+vwasmoa|舰长确认。
+vwasmob|航向已设定。
+vwasmoc|正在航行。
+vwasmod|引擎启动。
+vwassea|舰艇报到。
+vwasseb|舰艇就绪。
+vwassec|是，指挥官。
+# xs3c
+xs3c101|尤里万岁。
+xs3c102|必须去见尤里。
+xs3c103|尤里是我的主人。
+xs3c201|必须快点去见尤里。
+xs3c202|多数人的需要，比不上尤里的需要。
+xs3c203|尤里需要我。
+xs3c301|把人做成口粮献给尤里。
+xs3c302|我们为尤里的帝国供能。
+xs3c303|尤里就是生命。
+xs3c401|加入我们。
+xs3c402|服从尤里的意志。
+xs3c403|你为什么不侍奉尤里？
+# 宣传车、工程师停电时
+aprotr1|加入盟军吧！热腾腾的饭菜、女人和枪，人人有份！
+aprotr2|加入盟军，开始新生活。面包牛奶管够，要多少有多少。
+aprotr3|加入胜利的一方，做苏联新民主的自由先锋。
+aprotr4|加入我们，免费送电视！立刻行动，自由唾手可得。
+aprotr5|肥胖的、懒惰的，都来吧！加入西方的堕落生活。
+ienapow|三十秒后就能恢复供电，长官。
+ienspow|我们三十秒后就能恢复供电，长官。

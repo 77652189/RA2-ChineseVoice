@@ -51,7 +51,8 @@ def main():
     for r in rows:
         sr, x = wavfile.read(orig(r['name']))
         r['len'] = len(x) / sr
-        if r['len'] > ref.get(r['group'], (0,))[0] and not r['name'][4:].startswith(NOT_SPOKEN):
+        # the longest spoken line stands in for short ones, but not a 10 s briefing: its calm delivery would leak into a bark
+        if ref.get(r['group'], (0,))[0] < r['len'] <= 4.5 and not r['name'][4:].startswith(NOT_SPOKEN):
             ref[r['group']] = r['len'], orig(r['name'])
     out = os.path.join(ROOT, 'candidates')
     os.makedirs(out, exist_ok=True)

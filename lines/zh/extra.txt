@@ -1,0 +1,38 @@
+# 主规则里没有登记、听写全部音效后找到的台词：抵抗心灵控制、坠毁、部署
+iarnrea|你控制不了我！
+iarnreb|我的记忆还很完整。|I still have total recall.
+iarnrec|我的头脑属于我自己。
+iclirea|别乱动我的脑袋。
+iclireb|我的脑袋被摇来晃去的。
+iclired|再来试试，小子。
+islyrea|你搅乱不了我的脑子。
+islyreb|唷，想得美！
+islyrec|哼，我连头都没疼。
+islyred|知道吗，我妈打得都比这狠。
+islyree|我的头硬得很。
+itaprea|心灵控制？得了吧。
+itapreb|没人能控制谭雅的心灵。
+itaprec|那些心灵把戏对我没用。
+itapred|必须抵抗……
+itapree|滚出我的脑袋！
+iyuprea|我是不可战胜的。
+iyupreb|我永远是自己的主人。
+iyuprec|可悲的尝试。
+iyupred|蠢货，你控制不了我。
+iggidea|挖好掩体。
+isl1lia|我们自由了！我们自由了！
+vchodia|我们要坠毁了！
+vchodib|我们中弹了！
+vchodic|求救！求救！|Mayday! Mayday!
+vchodid|中止！中止！
+vchodie||惨叫，保留原声
+vmasdib|脑波超载！
+vmigata|导弹已发射。
+vmigatb|目标已锁定。
+vmigdia|我要坠机了！
+vmigdib|任务中止！
+vmigdic|我撑不住了！
+ilasdia|不能呼吸了……
+iggideb|加固阵地！
+iggidec|架好路障！
+ispydib|天哪！

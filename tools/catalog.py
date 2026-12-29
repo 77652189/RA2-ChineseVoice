@@ -16,6 +16,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from ra2voice.mix import Mix, file_id                         # noqa: E402
 
+# campaign heroes and map-only units have no Voice* key in the main rules: their events still follow the naming
+VOICE_EVENT = re.compile(r'(select|move|attackcommand|fear|created?|capture|deploy|enter|harvest|specialattackcommand)$')
+
 GAME = r'C:\Program Files (x86)\Steam\steamapps\common\Command & Conquer Red Alert II'
 sys.path.insert(0, os.path.join(os.path.dirname(ROOT), 'RA3Modding', 'RA3-ChineseVoice'))
 from ra3voice import csf                                      # noqa: E402
@@ -69,7 +72,8 @@ def main(game=GAME):
                 used[s.strip('$').lower()].append(ev)
         for n, off, size, rate, flags, block in bag_index(audio.read('audio.idx')):
             hits = sorted({h for ev in used[n] for h in voiced.get(ev, ()) if h[1].startswith('voice')})
-            rows.append([g, 'unit' if hits else 'other', 'bag', n, round(seconds(size, rate, flags), 2),
+            is_voice = hits or any(VOICE_EVENT.search(ev) for ev in used[n])
+            rows.append([g, 'unit' if is_voice else 'other', 'bag', n, round(seconds(size, rate, flags), 2),
                          '/'.join(sorted({u for u, _ in hits})), ' '.join(used[n]), '', text.get('VOX:' + n.upper(), '')])
         known = {}
         for ev, kv in eva.items():

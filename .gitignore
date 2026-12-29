@@ -13,3 +13,6 @@ __pycache__/
 /lines/*
 !/lines/zh/
 !/lines/refs.json
+!/lines/text/
+/lines/text/base.tsv
+/lines/text/final.csv

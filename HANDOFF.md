@@ -29,6 +29,10 @@
 - 旧候选、参考音、打分在 `work/fixed_ref/`，旧成品在 `work/voices_v4/`。用户说：如果只有少数单位不像，可以接受。
 - 已重配（12-29）：itan itap ites vapo vkir iyur iclo iyup，140 句 × 3，被标记的 13 句各加到 6 个候选，剩 8 句轻微标记，没有真读错。抽查页 `work/own_listen.html`（原声 / 上一版 / 新版），**等用户听**。谭雅音高 278 → 307～319 Hz（原声 271～283，`work/noisecheck.py`），劲头回来了，但比原声略高。
 - 量音高用 `work/noisecheck.py`；`work/liveliness.py`（pyin）遇到带特效的声音会错（尤里测成 623 Hz），别用它下结论。
+- **用户听后说「还不错」（12-29）**：这套方法定下来，上面 8 组已放进 `approved/`。
+- 第二批（12-29，`lines/zh/heroes2.txt`）：ibor icra ides ichr ibru ivir ispy iroc，136 句，剩 5 句轻微标记，没有明确读错；抽查页 `work/batch2_listen.html` 等用户听。鲍里斯、辐射工兵、狂兽人测得音高比原声高 30～50 Hz。
+- 批量命令 `bash work/batch.sh <前缀…>`（配 3 个 → 挑 → 被标记的加到 6 个 → 再挑）；可疑英文用 `work/relisten.py` 复听。
+- 英文没听清：ibruatb（暂译「你完蛋了，朋友！」）、icramof（保留原声），`work/unclear.html` 已发给用户听。
 
 ## 音色（12-28 用户反馈单位语音不像、不一致，已改）
 - 原因：RA2 单条语音只有 1 秒左右，每句用自己当参考，音色就飘。改成每组固定一份参考音 `refs/<组>.wav`（组内台词去空白无缝拼约 11 秒），情绪仍用本句原声。声纹相似度：动员兵 0.51→0.69，灰熊 0.51→0.63（演员自己各句 0.74 / 0.67）。

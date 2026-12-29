@@ -23,7 +23,9 @@
 ## 音色（12-28 用户反馈单位语音不像、不一致，已改）
 - 原因：RA2 单条语音只有 1 秒左右，每句用自己当参考，音色就飘。改成每组固定一份参考音 `refs/<组>.wav`（组内台词去空白无缝拼约 11 秒），情绪仍用本句原声。声纹相似度：动员兵 0.51→0.69，灰熊 0.51→0.63（演员自己各句 0.74 / 0.67）。
 - 挑选时加上声纹和音高打分（`tools/likeness.py`，要 IndexTTS 的 venv）。用户认可的 14 句 EVA 锁在 `lines/locked.json`，不会被重新挑选换掉。
-- 嘲讽语音 80 条：10 条大笑留原声，70 条已翻译（`work/taunt_lines.py`），做成单独可选项，替换前备份到 `Taunts_original/`。
+- **灰熊坦克仍不像（用户：是音色，不是音高语速）**：同参考音比三个模型，未处理的平均声纹相似度 IndexTTS2 0.60、IndexTTS2 语气也用参考 0.63、GPT-SoVITS v5dev 0.67（= 演员自己各句之间），Qwen3 0.62 但短句乱加话（误读 160%，淘汰）。GPT-SoVITS 误读约 18%，要多配几条再筛。盲听页 `work/grizzly_blind.html`，答案 `work/gz/key.json`（I 现在 / E 语气=参考 / G GPT-SoVITS），等用户选。
+- 否掉的：变调（librosa 0.60→0.36，保留共鸣的 rubberband 0.46）、变速（0.56）都伤音色；加噪声对相似度几乎没影响，只用来贴近原录音的粗糙感。
+- 嘲讽语音 80 条：10 条大笑留原声，70 条已翻译（`work/taunt_lines.py`），配音 12-28 暂停在约 33 条候选，等模型定了再续（`tools/dub.py --takes 5 --only tau`），做成单独可选项，替换前备份到 `Taunts_original/`。
 
 ## 命令
 - `python -X utf8 tools/catalog.py` → `extract.py` → `transcribe.py [前缀]` → `<index-tts venv>/python -X utf8 tools/dub.py` → `tools/pick.py` → `tools/pack.py <游戏目录>`

@@ -27,6 +27,12 @@ SR = 22050
 CLEAN = ('ceva', 'csof', 'cyur')                             # studio-clean speakers
 
 
+def bright(x):
+    """1.5-4.5 kHz against 100-600 Hz in dB: a shouted or pressed voice is bright."""
+    p, f = np.abs(np.fft.rfft(x)) ** 2, np.fft.rfftfreq(len(x), 1 / SR)
+    return 10 * np.log10(p[(f > 1500) & (f < 4500)].sum() / p[(f > 100) & (f < 600)].sum())
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', nargs='*')
@@ -56,7 +62,8 @@ def main():
             e = base.cer(r['zh'], cache[key])
             late = max(0, len(x) / SR - max(1.4 * len(o) / SR, len(o) / SR + 0.4))
             sim, st = like.get(f'{os.path.basename(p)}|{int(os.path.getmtime(p))}', (0, 0))
-            off = max(0, abs(st) - 2) * 0.05 - 1.0 * sim          # sound like the actor, at about the actor's pitch
+            # sound like the actor, at about the actor's pitch, not more shouted than the original line
+            off = max(0, abs(st) - 2) * 0.06 + max(0, bright(x) - bright(o) - 2) * 0.03 - 1.0 * sim
             scored.append((e * 2 + 0.5 * late + off, os.path.basename(p), e, x, cache[key]))
         if not scored:
             continue

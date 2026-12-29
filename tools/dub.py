@@ -4,7 +4,8 @@
 
 Timbre: one fixed reference per voice group (refs/<group>.wav): every spoken line of the group, trimmed and joined without
 gaps, about 10 s. Single RA2 clips are 1 s long and gave each line another voice (12-28 test: likeness 0.51 -> 0.66 of an
-own-clip ceiling of 0.70). EVA (ceva, csof) keeps its own clip as the reference. Emotion: the original clip of the line.
+own-clip ceiling of 0.70). Better still, when the actor has mission dialogue or EVA briefings (file names carry the speaker: ..ta.. Tanya, ..yu.. Yuri, ..bo.. Boris),
+lines/refs.json names those full sentences and they are used instead. Emotion: the original clip of the line.
 """
 import argparse
 import csv
@@ -36,7 +37,7 @@ def orig(name):
             return p
 
 
-OWN_REF = ('ceva', 'csof', 'cyur')
+OWN_REF = ()
 NOT_SPOKEN = ('fe', 'di', 'cr', 'at1', 'at2')          # after the 4-letter prefix: fear, death, crash, weapon sounds
 
 
@@ -45,6 +46,12 @@ def group_ref(group, names, seconds=11):
     from ra2voice import audio_io
     dst = os.path.join(ROOT, 'refs', group + '.wav')
     if os.path.exists(dst):
+        return dst
+    chosen = json.load(open(os.path.join(ROOT, 'lines', 'refs.json'), encoding='utf-8')).get(group)
+    if chosen:                                             # long natural sentences by the same actor beat joined one-second calls
+        x = np.concatenate([y / np.sqrt((y ** 2).mean()) for y in (audio_io.load_mono(orig(n), 22050) for n in chosen)])
+        os.makedirs(os.path.dirname(dst), exist_ok=True)
+        audio_io.save_wav(dst, audio_io.to_int16(x / np.abs(x).max() * 0.9), 22050)
         return dst
     clips = []
     for n in names:

@@ -12,3 +12,4 @@ __pycache__/
 !/lines/
 /lines/*
 !/lines/zh/
+!/lines/refs.json

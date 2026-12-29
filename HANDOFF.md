@@ -37,11 +37,28 @@
 ## 全部配完（12-29 用户：「感觉不错，一次性配完吧，包括 EVA 播报，战役内容，以及任何有语音的部分」）
 - 第二批 8 个单位通过，已进 `approved/`。过场动画也因此提前到现在做（原先定的是以后再补）。
 - 台词全部译完，约 2265 句：`lines/zh/units.txt`（单位）、`eva.txt`（三套 EVA 同编号同一句，尤里版 151/152 例外）、`eva_units.txt`（单位讲解）、`missions.txt`（战役、教学、统治世界）、`extra.txt`（听写全部音效后才找到的：抵抗心灵控制、坠机、部署）。
-- 后台顺序：`work/run_units.sh` → `run_rest.sh`（EVA、战役）→ `run_movies.sh`（动画人声分离、逐词听写）。都可重跑，已有的跳过；日志在 `work/logs/`。
+- 后台顺序：`work/run_units.sh` → `run_rest.sh`（EVA、战役）→ `run_movie_dub.sh`（动画配音、挑选、补配）。都可重跑，已有的跳过；日志在 `work/logs/`。
 - 两人对话的 maaei01～04 拆成 a / b 分别配，再用 `tools/join_parts.py` 合并。
 - 借用的参考音上限 4.5 秒，免得 EVA 短播报借到十几秒的平静讲解。战役按说话人分组做均衡（`merge_zh.group`）。
-- 过场：3 个包 139 段，不重复 136 段、77 分钟，文件在 `work/movies/`，对应关系 `index.json`。`ra2voice/bink.py` 能把新音轨写回 Bink，画面不动（ffmpeg 核对过画面校验值相同，往返信噪比约 24 dB）；**还没在游戏里放过**。
-- 待办：`spsydom`（心灵控制器发动时的 "Be one with Yuri"，和音效混在一起，要先分离）；译文里拿不准的：ibruatb、icramof、vgatatb、vsubmoc。
+- `spsydom`（心灵控制器发动时的 "Be one with Yuri"，和音效混在一起）：`tools/psydom.py sep / tts / mix`。
+- 译文里拿不准的：ibruatb、icramof、vgatatb、vsubmoc。
+
+### 过场动画（12-29 夜）
+- 3 个包 136 段不重复，文件在 `work/movies/`，`index.json` 对应包和编号，`names.json` 加上真名。129 段有台词，793 句，译文 `lines/zh/movies.txt`（按段号，写法见文件头）。没配的：Westwood 片头、沙丘和 Renegade 的广告、没台词的片段。
+- 游戏自带 `subtitle.txt` / `subtitlemd.txt`：每句有时间、颜色区分说话人；段落切分靠它（`tools/movie_segments.py`）。
+- 流程：`movie_prep.py`（人声分离、逐词听写）→ `movie_dub.py refs` → `movie_dub.py`（IndexTTS venv）→ `movie_pick.py` → `movie_mix.py`（去英文、按演员实际开口放中文、写回 Bink、重做字幕）。
+- **已在两个游戏里验证**：动画放进我们的 `expand10.mix` / `expandmd10.mix`，会盖过原版，换过的音轨能出声。
+
+## 文字（12-29 夜，两个游戏全部条目读过一遍）
+- `tools/text.py`：旧简体 → `text_rules.py`（用语规则）→ `lines/text/fixes.txt`（740 条手改，编号对应 `base.tsv`）→ `VOX:` 字幕直接用我们的配音台词。`python -X utf8 tools/text.py <目录>` 写出 csf。
+- 旧文本的毛病：没转干净的台湾用语、机械替换（计算机、对象、塞纳-马恩省河）、误译（信标当成心灵信标、佛罗里达之键、登陆写成登录）。
+- **界面短标签不能比原来长**（放不下会被截断）；改编号后要跑一次“每条修正和原文是否相近”的比对，之前错位过 4 条。
+- 原版 `ra2.mix` 里的字库含我们用到的全部汉字，不用带字库。
+
+## 安装器（`installer/gui`，C#，自带 csc 编译）
+- 单位、播报与战役、动画、嘲讽、文字、4.5 速六项可选，两个游戏分开选。安装包里没有原版素材：语音是我们的片段，动画只带新音轨的差分（`tools/build_package.py`）。
+- 已测：合成的语音包、速度补丁和 Python 版逐字节一致；装了再卸，所有文件恢复原样（`work/insttest.sh`）。
+- 没测：动画差分的安装、EA App 和光盘版的目录识别。
 
 ## 音色（12-28 用户反馈单位语音不像、不一致，已改）
 - 原因：RA2 单条语音只有 1 秒左右，每句用自己当参考，音色就飘。改成每组固定一份参考音 `refs/<组>.wav`（组内台词去空白无缝拼约 11 秒），情绪仍用本句原声。声纹相似度：动员兵 0.51→0.69，灰熊 0.51→0.63（演员自己各句 0.74 / 0.67）。

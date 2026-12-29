@@ -22,7 +22,10 @@ def work(job):
     m, b = _open[game]
     dst = os.path.join(ROOT, 'original', game, name + '.wav')
     if not os.path.exists(dst):
-        pcm, sr = b.decode(name) if store == 'bag' else bank.wav_decode(m.read(name + '.wav'))
+        if store == 'file':
+            pcm, sr = bank.wav_decode(open(os.path.join(GAME, 'Taunts', name + '.wav'), 'rb').read())
+        else:
+            pcm, sr = b.decode(name) if store == 'bag' else bank.wav_decode(m.read(name + '.wav'))
         audio_io.save_wav(dst, pcm, sr)
 
 

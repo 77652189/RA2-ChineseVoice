@@ -14,6 +14,7 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from ra2voice import bank                                     # noqa: E402
 from ra2voice.mix import Mix, file_id                         # noqa: E402
 
 # campaign heroes and map-only units have no Voice* key in the main rules: their events still follow the naming
@@ -91,12 +92,17 @@ def main(game=GAME):
             byte_rate = struct.unpack_from('<I', head, 28)[0]
             rows.append([g, 'eva' if n in known else 'other', 'wav', n, round(s / byte_rate, 2), ev[1], ev[0], ev[2],
                          text.get('VOX:' + n.upper(), '')])
+    for f in sorted(os.listdir(os.path.join(game, 'Taunts'))):      # loose files both games read; the multiplayer taunts F5-F12
+        if f.lower().endswith('.wav'):
+            n = f[:-4].lower()
+            pcm, sr = bank.wav_decode(open(os.path.join(game, 'Taunts', f), 'rb').read())
+            rows.append(['yr', 'taunt', 'file', n, round(len(pcm) / sr, 2), n[3:5], 'taunt', '', text.get('VOX:' + n.upper(), '')])
     with open(os.path.join(ROOT, 'lines', 'catalog.csv'), 'w', encoding='utf-8-sig', newline='') as f:
         w = csv.writer(f)
         w.writerow('game kind store name seconds owner event en zh_old'.split())
         w.writerows(rows)
     for g in ('ra2', 'yr'):
-        for kind, store in (('unit', 'bag'), ('eva', 'wav'), ('other', 'bag'), ('other', 'wav')):
+        for kind, store in (('unit', 'bag'), ('eva', 'wav'), ('other', 'bag'), ('other', 'wav'), ('taunt', 'file')):
             r = [x for x in rows if x[:3] == [g, kind, store]]
             print(g, kind, store, len(r), 'min', round(sum(x[4] for x in r) / 60, 1), 'en', sum(bool(x[7]) for x in r), 'zh', sum(bool(x[8]) for x in r))
 

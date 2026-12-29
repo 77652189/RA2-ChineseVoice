@@ -5,6 +5,7 @@
 import argparse
 import csv
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -44,6 +45,17 @@ def main():
         clips[f[:-4]] = audio_io.to_int16(audio_io.load_mono(os.path.join(v, f), 22050))
     t = np.arange(22050) / 22050
     clips.update({n: (9000 * np.sin(2 * np.pi * 1317 * t)).astype(np.int16) for n in a.tone})
+    folder, keep = os.path.join(a.game_dir, 'Taunts'), os.path.join(a.game_dir, 'Taunts_original')
+    mine = [n for n in clips if n.startswith('tau')]
+    if mine:                                                   # loose files: the originals are kept beside them
+        os.makedirs(keep, exist_ok=True)
+        real = {f.lower(): f for f in os.listdir(folder)}
+        for n in mine:
+            f = real[n + '.wav']
+            if not os.path.exists(os.path.join(keep, f)):
+                shutil.copy2(os.path.join(folder, f), os.path.join(keep, f))
+            open(os.path.join(folder, f), 'wb').write(bank.wav_ima_bytes(clips[n]))
+        print('taunts', len(mine))
     for g, (_, _, out) in GAMES.items():
         data, n = build(a.game_dir, g, clips)
         open(os.path.join(a.game_dir, out), 'wb').write(data)

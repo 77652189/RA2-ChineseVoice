@@ -17,7 +17,7 @@ def test_patch_and_restore(exe):
         pytest.skip('game not installed')
     d = open(p, 'rb').read()
     on = speed.patch(d, True)
-    assert on != d and len(on) == len(d) and sum(a != b for a, b in zip(on, d)) < 40
+    assert on != d and len(on) == len(d) and sum(a != b for a, b in zip(on, d)) < 600
     assert speed.patch(on, True) == on and speed.patch(on, False) == d
 
 

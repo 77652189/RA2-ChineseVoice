@@ -36,7 +36,11 @@ def main():
     cache_p = os.path.join(ROOT, 'lines', 'asr_zh.json')
     cache = json.load(open(cache_p, encoding='utf-8')) if os.path.exists(cache_p) else {}
     rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'lines', 'voice.csv'), encoding='utf-8-sig')) if r['zh']]
+    lock_p = os.path.join(ROOT, 'lines', 'locked.json')         # takes the user has approved: {name: candidate file}
+    locked = json.load(open(lock_p)) if os.path.exists(lock_p) else {}
     best, qc = {}, []
+    like_p = os.path.join(ROOT, 'lines', 'likeness.json')
+    like = json.load(open(like_p)) if os.path.exists(like_p) else {}
     for r in rows:
         o = audio_io.load_mono(orig(r['name']), SR)
         scored = []
@@ -49,12 +53,14 @@ def main():
                     cache[key] = asr({'raw': y, 'sampling_rate': 16000}, generate_kwargs={'language': 'zh', 'task': 'transcribe', 'max_new_tokens': 200})['text']
             e = base.cer(r['zh'], cache[key])
             late = max(0, len(x) / SR - max(1.4 * len(o) / SR, len(o) / SR + 0.4))
-            scored.append((e + 0.5 * late, os.path.basename(p), e, x, cache[key]))
+            sim, st = like.get(f'{os.path.basename(p)}|{int(os.path.getmtime(p))}', (0, 0))
+            off = max(0, abs(st) - 2) * 0.05 - 1.0 * sim          # sound like the actor, at about the actor's pitch
+            scored.append((e * 2 + 0.5 * late + off, os.path.basename(p), e, x, cache[key]))
         if not scored:
             continue
-        s = min(scored, key=lambda t: t[:2])
+        s = min([t for t in scored if t[1] == locked.get(r['name'])] or scored, key=lambda t: t[:2])
         best[r['name']] = r, o, s[3]
-        qc.append([r['name'], r['zh'], s[4], round(s[2], 2), round(len(o) / SR, 2), round(len(s[3]) / SR, 2), s[1],
+        qc.append([r['name'], r['zh'], s[4], round(s[2], 2), round(len(o) / SR, 2), round(len(s[3]) / SR, 2), s[1], like.get(f"{s[1]}|{int(os.path.getmtime(os.path.join(ROOT, 'candidates', s[1])))}", ['', ''])[0],
                    'READ' if s[2] > 0.25 else 'LONG' if len(s[3]) > 1.6 * len(o) and len(s[3]) - len(o) > SR / 2 else ''])
     json.dump(cache, open(cache_p, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     os.makedirs(os.path.join(ROOT, 'voices'), exist_ok=True)
@@ -71,7 +77,7 @@ def main():
             audio_io.save_wav(os.path.join(ROOT, 'voices', n + '.wav'), audio_io.to_int16(y), SR)
     with open(os.path.join(ROOT, 'lines', 'qc.csv'), 'w', encoding='utf-8-sig', newline='') as fh:
         w = csv.writer(fh)
-        w.writerow('name zh heard cer orig_s new_s take flag'.split())
+        w.writerow('name zh heard cer orig_s new_s take like flag'.split())
         w.writerows(qc)
     print(len(qc), 'lines;', [q for q in qc if q[-1]])
 

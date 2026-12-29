@@ -2,7 +2,9 @@
 
   <index-tts>/.venv/Scripts/python -X utf8 tools/dub.py [--takes 6] [--emo-alpha 0.6] [--only NAME ...]
 
-Timbre: the original clip when it is at least 1 s, else the voice group's longest spoken line. Emotion: the original clip.
+Timbre: one fixed reference per voice group (refs/<group>.wav): every spoken line of the group, trimmed and joined without
+gaps, about 10 s. Single RA2 clips are 1 s long and gave each line another voice (12-28 test: likeness 0.51 -> 0.66 of an
+own-clip ceiling of 0.70). EVA (ceva, csof) keeps its own clip as the reference. Emotion: the original clip of the line.
 """
 import argparse
 import csv
@@ -34,6 +36,36 @@ def orig(name):
             return p
 
 
+OWN_REF = ('ceva', 'csof', 'cyur')
+NOT_SPOKEN = ('fe', 'di', 'cr', 'at1', 'at2')          # after the 4-letter prefix: fear, death, crash, weapon sounds
+
+
+def group_ref(group, names, seconds=11):
+    import numpy as np
+    from ra2voice import audio_io
+    dst = os.path.join(ROOT, 'refs', group + '.wav')
+    if os.path.exists(dst):
+        return dst
+    clips = []
+    for n in names:
+        if not n[4:].startswith(NOT_SPOKEN):
+            x = audio_io.load_mono(orig(n), 22050)
+            e = np.sqrt(np.convolve(x ** 2, np.ones(220) / 220, 'same'))
+            on = np.where(e > e.max() * 10 ** (-38 / 20))[0]
+            clips.append(x[on[0]:on[-1] + 1])
+    clips.sort(key=len, reverse=True)
+    out, level = clips[0], np.sqrt((clips[0] ** 2).mean())
+    ramp = np.linspace(0, 1, 220)
+    for y in clips[1:]:
+        if len(out) > seconds * 22050:
+            break
+        y = y * level / np.sqrt((y ** 2).mean())
+        out = np.r_[out[:-220], out[-220:] * ramp[::-1] + y[:220] * ramp, y[220:]]
+    os.makedirs(os.path.dirname(dst), exist_ok=True)
+    audio_io.save_wav(dst, audio_io.to_int16(out / np.abs(out).max() * 0.9), 22050)
+    return dst
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--takes', type=int, default=6)
@@ -47,6 +79,8 @@ def main():
         r['len'] = len(x) / sr
         if r['len'] > ref.get(r['group'], (0,))[0]:
             ref[r['group']] = r['len'], orig(r['name'])
+    for g in {r['group'] for r in rows} - set(OWN_REF):
+        ref[g] = None, group_ref(g, [r['name'] for r in rows if r['group'] == g])
     out = os.path.join(ROOT, 'candidates')
     os.makedirs(out, exist_ok=True)
     os.chdir(TTS)
@@ -66,7 +100,7 @@ def main():
                 continue
             try:
                 with throttle.work():
-                    tts.infer(spk_audio_prompt=orig(r['name']) if r['len'] >= 1 else ref[r['group']][1], text=tts_text(r['zh']),
+                    tts.infer(spk_audio_prompt=orig(r['name']) if r['group'] in OWN_REF and r['len'] >= 1 else ref[r['group']][1], text=tts_text(r['zh']),
                               output_path=dst, emo_audio_prompt=orig(r['name']), emo_alpha=a.emo_alpha)
                 made += 1
             except Exception as e:

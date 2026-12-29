@@ -34,6 +34,15 @@
 - 批量命令 `bash work/batch.sh <前缀…>`（配 3 个 → 挑 → 被标记的加到 6 个 → 再挑）；可疑英文用 `work/relisten.py` 复听。
 - 英文没听清：ibruatb（暂译「你完蛋了，朋友！」）、icramof（保留原声），`work/unclear.html` 已发给用户听。
 
+## 全部配完（12-29 用户：「感觉不错，一次性配完吧，包括 EVA 播报，战役内容，以及任何有语音的部分」）
+- 第二批 8 个单位通过，已进 `approved/`。过场动画也因此提前到现在做（原先定的是以后再补）。
+- 台词全部译完，约 2265 句：`lines/zh/units.txt`（单位）、`eva.txt`（三套 EVA 同编号同一句，尤里版 151/152 例外）、`eva_units.txt`（单位讲解）、`missions.txt`（战役、教学、统治世界）、`extra.txt`（听写全部音效后才找到的：抵抗心灵控制、坠机、部署）。
+- 后台顺序：`work/run_units.sh` → `run_rest.sh`（EVA、战役）→ `run_movies.sh`（动画人声分离、逐词听写）。都可重跑，已有的跳过；日志在 `work/logs/`。
+- 两人对话的 maaei01～04 拆成 a / b 分别配，再用 `tools/join_parts.py` 合并。
+- 借用的参考音上限 4.5 秒，免得 EVA 短播报借到十几秒的平静讲解。战役按说话人分组做均衡（`merge_zh.group`）。
+- 过场：3 个包 139 段，不重复 136 段、77 分钟，文件在 `work/movies/`，对应关系 `index.json`。`ra2voice/bink.py` 能把新音轨写回 Bink，画面不动（ffmpeg 核对过画面校验值相同，往返信噪比约 24 dB）；**还没在游戏里放过**。
+- 待办：`spsydom`（心灵控制器发动时的 "Be one with Yuri"，和音效混在一起，要先分离）；译文里拿不准的：ibruatb、icramof、vgatatb、vsubmoc。
+
 ## 音色（12-28 用户反馈单位语音不像、不一致，已改）
 - 原因：RA2 单条语音只有 1 秒左右，每句用自己当参考，音色就飘。改成每组固定一份参考音 `refs/<组>.wav`（组内台词去空白无缝拼约 11 秒），情绪仍用本句原声。声纹相似度：动员兵 0.51→0.69，灰熊 0.51→0.63（演员自己各句 0.74 / 0.67）。
 - 挑选时加上声纹和音高打分（`tools/likeness.py`，要 IndexTTS 的 venv）。EVA 一度锁在 `lines/locked.json`，12-29 换参考音时已解锁。

@@ -30,7 +30,7 @@
 - 用户认可的成品放 `approved/`，pick 原样拷贝，不再改动。
 - 分组：约 90 个单位按 4 字母前缀分，各 13～40 秒素材；美国大兵是 igia/igim/igis/igif/igid，批量时要合并。
 - 否掉的：变调（librosa 0.60→0.36，保留共鸣的 rubberband 0.46）、变速（0.56）都伤音色；加噪声对相似度几乎没影响，只用来贴近原录音的粗糙感。
-- 嘲讽语音 80 条：10 条大笑留原声，70 条已翻译（`work/taunt_lines.py`），配音 12-28 暂停在约 33 条候选，等模型定了再续（`tools/dub.py --takes 5 --only tau`），做成单独可选项，替换前备份到 `Taunts_original/`。
+- 嘲讽语音 80 条：10 条大笑留原声，70 条已翻译（`work/taunt_lines.py`），做成单独可选项，替换前备份到 `Taunts_original/`。
 
 ## 命令
 - `python -X utf8 tools/catalog.py` → `extract.py` → `transcribe.py [前缀]` → `<index-tts venv>/python -X utf8 tools/dub.py` → `tools/pick.py` → `tools/pack.py <游戏目录>`
@@ -51,3 +51,8 @@
 ## 还没验证
 - 补丁在联机 / 局域网里的表现。
 - 任务语音在战役里的实际播放；Origin / 光盘 / 汉化整合版的兼容性。
+
+## 批量配音进度
+- 台词写在 `lines/zh/*.txt`（名字|中文|更正英文），`tools/merge_zh.py` 合进 `lines/voice.csv`；`dub.py --takes 4 --only <前缀…>` → `likeness.py` → `pick.py` → `unit_page.py`（按单位连播的抽查页）。
+- 第一批（12-28，`stars.txt`）：谭雅 itan / itap、尤里 iyur / iclo / iyup、天启 vapo、磁暴步兵 ites、基洛夫 vkir，140 句全部读对，抽查页 `work/stars_listen.html`，等用户说哪几个不像。约 1/7 的句子比原声长不少（尤里和天启语速慢），单位语音不卡时间，先不处理。
+- 嘲讽语音 70 句：IndexTTS2 续配中（`dub.py --takes 5 --only tau`）。

@@ -62,7 +62,7 @@ iyurmoa|当然可以。
 iyurmob|不出所料。|Predictable.
 iyurmoc|想法已收到。
 iyurmod|我的命令，就是你的愿望。
-iyursea|心灵力量就绪。|Psychic ready.
+iyursea|心灵就绪。|Psychic ready.
 iyurseb|说出你的愿望。
 iyursec|我知道你在想什么。
 iyursed|你的思想很清晰。
@@ -120,7 +120,7 @@ vapomoa|他们会吓得四处逃窜。
 vapomob|我的身后，尽是死亡的阴影。
 vapomoc|这里很快就会变成废土。
 vapomod|好极了。
-vapomoe|耐心点。
+vapomoe|别着急。
 vapoata|彻底消灭他们。
 vapoatb|末日将至。
 vapoatc|这将是你们最后的时刻。

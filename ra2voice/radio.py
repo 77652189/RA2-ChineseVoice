@@ -1,6 +1,7 @@
 """Make a clean dub sit in the original's recording: pitch of the actor, no gaps inside a call, the grit of a vehicle radio.
 
-Needs librosa (the IndexTTS venv)."""
+The user's ear decided (12-28): the grit helps, pitch and tempo changes hurt the timbre and are not used.
+median_f0 needs librosa (the IndexTTS venv)."""
 import os
 import subprocess
 
@@ -80,9 +81,12 @@ def grit(x, sr, amount, seed=1):
     return x + noise * amount * np.sqrt((x ** 2).mean() / ((noise ** 2).mean() + 1e-12))
 
 
-def flatness(x, sr):
-    import librosa
-    return float(np.median(librosa.feature.spectral_flatness(y=np.asarray(x, np.float32), n_fft=1024)[0])) * 1000
+def flatness(x, sr, n=1024, hop=256):
+    """Median spectral flatness x 1000: how noisy the recording is between and under the harmonics."""
+    x = np.pad(np.asarray(x, float), n // 2, 'reflect' if len(x) > n else 'constant')
+    w = np.lib.stride_tricks.sliding_window_view(x, n)[::hop] * np.hanning(n)
+    p = np.maximum(np.abs(np.fft.rfft(w, axis=1)) ** 2, 1e-10)
+    return float(np.median(np.exp(np.log(p).mean(1)) / p.mean(1))) * 1000
 
 
 def fit_grit(clips, target, sr, finish=lambda x: x):

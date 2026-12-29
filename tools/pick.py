@@ -7,6 +7,7 @@ import csv
 import glob
 import json
 import os
+import shutil
 import sys
 
 import numpy as np
@@ -16,13 +17,14 @@ RA3 = os.path.join(os.path.dirname(ROOT), 'RA3Modding', 'RA3-ChineseVoice')
 sys.path[:0] = [ROOT, os.path.join(ROOT, 'tools')]
 sys.path.append(RA3)
 sys.path.append(os.path.join(RA3, 'tools'))
-from ra2voice import audio_io, eq, throttle                  # noqa: E402
+from ra2voice import audio_io, eq, radio, throttle                  # noqa: E402
 from dub import orig                                         # noqa: E402
 import importlib.util                                        # noqa: E402
 _s = importlib.util.spec_from_file_location('ra3pick', os.path.join(RA3, 'tools', 'pick.py'))
 base = importlib.util.module_from_spec(_s)
 _s.loader.exec_module(base)
 SR = 22050
+CLEAN = ('ceva', 'csof', 'cyur')                             # studio-clean speakers
 
 
 def main():
@@ -67,10 +69,18 @@ def main():
     for g in {v[0]['group'] for v in best.values()}:
         mine = {n: v for n, v in best.items() if v[0]['group'] == g}
         taps = eq.design([np.concatenate([v[1] for v in mine.values()])], [np.concatenate([v[2] for v in mine.values()])], SR)
+        # the originals' grit (radio, hot recording): just enough noise to reach their median flatness, 0 if already there
+        dirty = np.median([radio.flatness(base.trim(v[1], SR), SR) for v in mine.values()])
+        amount = 0.0 if g in CLEAN else radio.fit_grit([v[2] for v in mine.values()], dirty, SR, lambda z: eq.apply(z, taps))
+        print(g, 'grit', round(amount, 2), flush=True)
         for n, (r, o, x) in mine.items():
             if only and n not in only:
                 continue
-            y = audio_io.match_level(eq.apply(x, taps), audio_io.to_int16(o))
+            frozen = os.path.join(ROOT, 'approved', n + '.wav')          # finished files the user has approved
+            if os.path.exists(frozen):
+                shutil.copyfile(frozen, os.path.join(ROOT, 'voices', n + '.wav'))
+                continue
+            y = audio_io.match_level(eq.apply(radio.grit(x, SR, amount), taps), audio_io.to_int16(o))
             f = min(len(y), 110)
             y[:f] *= np.linspace(0, 1, f)
             y[-f:] *= np.linspace(1, 0, f)

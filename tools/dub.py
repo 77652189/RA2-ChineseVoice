@@ -70,6 +70,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--takes', type=int, default=6)
     ap.add_argument('--emo-alpha', type=float, default=0.6)
+    ap.add_argument('--flat', action='store_true', help='emotion from the group reference too (steady delivery): files <name>_f<k>.wav')
     ap.add_argument('--only', nargs='*')
     a = ap.parse_args()
     rows = [r for r in csv.DictReader(open(os.path.join(ROOT, 'lines', 'voice.csv'), encoding='utf-8-sig')) if r['zh']]
@@ -95,13 +96,13 @@ def main():
         if a.only and not r['name'].startswith(tuple(a.only)):
             continue
         for k in range(a.takes):
-            dst = os.path.join(out, f"{r['name']}_{k}.wav")
+            dst = os.path.join(out, f"{r['name']}_{'f' if a.flat else ''}{k}.wav")
             if os.path.exists(dst):
                 continue
             try:
                 with throttle.work():
                     tts.infer(spk_audio_prompt=orig(r['name']) if r['group'] in OWN_REF and r['len'] >= 1 else ref[r['group']][1], text=tts_text(r['zh']),
-                              output_path=dst, emo_audio_prompt=orig(r['name']), emo_alpha=a.emo_alpha)
+                              output_path=dst, emo_audio_prompt=ref[r['group']][1] if a.flat else orig(r['name']), emo_alpha=1.0 if a.flat else a.emo_alpha)
                 made += 1
             except Exception as e:
                 failed += 1

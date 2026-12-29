@@ -93,3 +93,55 @@ def fit_grit(clips, target, sr, finish=lambda x: x):
     """The noise amount that gives the clips the originals' median flatness."""
     best = min(np.arange(0, 0.5, 0.03), key=lambda a: abs(np.median([flatness(finish(grit(x, sr, a)), sr) for x in clips]) - target))
     return float(best)
+
+
+BANDS = ((2000, 5500), (5500, 11000))                        # presence, sibilance: where a dub starts to sting
+
+
+def _bands(x, sr):
+    from scipy.signal import stft
+    f, _, z = stft(x, sr, nperseg=512, noverlap=384)
+    p = np.abs(z) ** 2
+    total = p[f >= 300].sum(0) + 1e-12
+    on = total > total.max() * 1e-3
+    return f, z, on, [p[(f >= a) & (f < b)].sum(0) / total for a, b in BANDS]
+
+
+def ceilings(originals, sr):
+    """How bright the actor's own brightest moments are: the 85th percentile of the
+    presence band's share over all voiced frames, the 95th of the sibilance band's (s and sh are rare but must stay crisp)."""
+    shares = [[], []]
+    for x in originals:
+        _, _, on, s = _bands(x, sr)
+        for k in (0, 1):
+            shares[k].append(s[k][on])
+    return [float(np.percentile(np.concatenate(s), q)) for s, q in zip(shares, (85, 95))]
+
+
+def soften(x, sr, limit, max_db=9.0):
+    """Turn a band down only in the moments where its share is above the actor's ceiling; everything else is untouched."""
+    from scipy.signal import istft
+    f, z, on, shares = _bands(x, sr)
+    for (a, b), s, top in zip(BANDS, shares, limit):
+        s = np.clip(s, 1e-9, 0.999)
+        top = min(max(top, 0.02), 0.95)
+        gain = np.where(on & (s > top), np.sqrt(top / (1 - top) * (1 - s) / s), 1.0)      # brings the share down to the ceiling
+        gain = np.maximum(gain, 10 ** (-max_db / 20))
+        gain = np.convolve(np.pad(gain, 2, 'edge'), [0.1, 0.2, 0.4, 0.2, 0.1], 'valid')
+        edge = np.clip(np.minimum((f - a) / 400 + 0.5, (b - f) / 400 + 0.5 if b < sr / 2 - 100 else 1), 0, 1)[:, None]
+        z = z * (1 - edge * (1 - gain[None, :]))
+    y = istft(z, sr, nperseg=512, noverlap=384)[1]
+    return np.pad(y, (0, max(0, len(x) - len(y))))[:len(x)]
+
+
+def tame_top(x, sr, originals, at=7000):
+    """For finished clips: a plain shelf that brings the band above `at` down to the originals' level (never up)."""
+    from scipy.signal import firwin2, fftconvolve
+
+    def level(y):
+        p = np.abs(np.fft.rfft(y)) ** 2
+        f = np.fft.rfftfreq(len(y), 1 / sr)
+        return 10 * np.log10(p[f > at + 1000].sum() / p[(f > 300) & (f < at)].sum())
+    cut = min(0.0, level(np.concatenate(originals)) - level(x))
+    taps = firwin2(255, [0, at, at + 1000, sr / 2], [1, 1, 10 ** (cut / 20), 10 ** (cut / 20)], fs=sr)
+    return fftconvolve(x, taps, 'same')

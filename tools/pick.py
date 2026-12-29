@@ -72,7 +72,8 @@ def main():
         # the originals' grit (radio, hot recording): just enough noise to reach their median flatness, 0 if already there
         dirty = np.median([radio.flatness(base.trim(v[1], SR), SR) for v in mine.values()])
         amount = 0.0 if g in CLEAN else radio.fit_grit([v[2] for v in mine.values()], dirty, SR, lambda z: eq.apply(z, taps))
-        print(g, 'grit', round(amount, 2), flush=True)
+        limit = radio.ceilings([base.trim(v[1], SR) for v in mine.values()], SR)
+        print(g, 'grit', round(amount, 2), 'ceilings', np.round(limit, 2), flush=True)
         for n, (r, o, x) in mine.items():
             if only and n not in only:
                 continue
@@ -80,7 +81,7 @@ def main():
             if os.path.exists(frozen):
                 shutil.copyfile(frozen, os.path.join(ROOT, 'voices', n + '.wav'))
                 continue
-            y = audio_io.match_level(eq.apply(radio.grit(x, SR, amount), taps), audio_io.to_int16(o))
+            y = audio_io.match_level(radio.soften(eq.apply(radio.grit(x, SR, amount), taps), SR, limit), audio_io.to_int16(o))
             f = min(len(y), 110)
             y[:f] *= np.linspace(0, 1, f)
             y[-f:] *= np.linspace(1, 0, f)

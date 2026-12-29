@@ -36,6 +36,8 @@ def design(orig_clips, new_clips, sr, numtaps=1023):
     db = _smooth_octave(f, db)
     db -= np.median(db[(f > 300) & (f < 3000)])  # keep overall level; match_level handles loudness
     db = np.clip(db, -MAX_DB, MAX_DB)
+    # the dubs have almost nothing next to Nyquist, so matching boosted 8-11 kHz up to 7 dB over the originals (stinging)
+    db[f > 7000] = np.minimum(db[f > 7000], 0)
     gain = 10 ** (db / 20)
     return firwin2(numtaps, f / (sr / 2), gain)
 

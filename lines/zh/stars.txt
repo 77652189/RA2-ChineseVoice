@@ -46,7 +46,7 @@ itesmoc|是，同志。
 itesmod|电流涌动，前进。
 itesmoe|战地电工来了。
 itesmof|绝缘胶鞋，出动。|Rubber shoes in motion.
-itessea|磁暴服准备就绪。|Tesla suit ready.
+itessea|磁暴服就绪。|Tesla suit ready.
 itessec|正在充电。|Charging up.
 itessed|电极准备好了。
 itessee|正在检查线路。
@@ -117,7 +117,7 @@ vaposec|末日降临。
 vaposed|苏维埃的力量至高无上。
 vaposee|歼灭一切。
 vapomoa|他们会吓得四处逃窜。
-vapomob|我的身后，尽是死亡的阴影。
+vapomob|我身后，尽是死亡。
 vapomoc|这里很快就会变成废土。
 vapomod|好极了。
 vapomoe|别着急。

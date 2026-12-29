@@ -82,7 +82,7 @@ icliatd|听我一句劝，小子。
 icliate|你让我今天很开心。
 iclifea|子弹像下雨一样。
 iclifec|这下可陷得深了。
-iclifed|情况越来越棘手了。
+iclifed|越来越棘手了。
 iclimoa|准备走了吗？
 iclimob|来硬碰硬吧。
 iclimoc|带着马格南出发。
@@ -91,7 +91,7 @@ iclimoe|如走钢丝。|Walking the tightrope.
 icliseb|我天生就准备好了。
 iclisec|叫我哈里。
 iclised|来见见史密斯和威森。
-iclisee|点四五手枪就在枪套里。
+iclisee|我的手枪已就绪。
 # icon
 iconfeb|妈妈！
 # icte
@@ -314,7 +314,7 @@ iseamob|掩护我。
 iseamoc|去游个泳怎么样？
 iseasea|海豹部队就绪。|SEAL ready.
 iseaseb|找我就对了。
-iseasec|C4 炸药来敲门了。
+iseasec|炸药来敲门了。
 iseased|谁是你老爸？
 # isec
 isecata|她不该出现在这里。
@@ -322,7 +322,7 @@ isecatb|他是个威胁。
 isecatc|不留活口。
 isecatd|格杀勿论。
 isecate|正在执行任务。
-isecmoa|正在确保区域安全。
+isecmoa|正在确保安全。
 isecmob|正在扫描周边。
 isecmoc|马上去，长官。
 isecmod|任务已收到。
@@ -751,7 +751,7 @@ vmasata|来场头脑风暴吧。
 vmasatb|不会有痛苦的。
 vmasatc|加入我们吧。
 vmasatd|他们会明白的。
-vmasate|他们的心灵将得到安息。
+vmasate|他们的心灵将安息。
 vmasatf|让我们集中思绪。
 vmasmoa|精神控制车出动。
 vmasmob|去交些朋友吧。
@@ -817,7 +817,7 @@ vmirmof|开始移动。
 vmirmog|现在看得见我，等下就看不见了。
 vmirsea|凶猛、翠绿、无影无踪。
 vmirseb|这些树很可爱吧？
-vmirsec|完美的藏身处。
+vmirsec|完美藏身处。
 vmirsed|自然保护区。
 vmirsee|要乘凉吗？
 vmirsef|这里只有我们这些树。
@@ -880,7 +880,7 @@ vslaseg|我们有很多活要干。
 vsubata|击沉他们！
 vsubatb|目标已核实。
 vsubatc|鱼雷发射！
-vsubatd|发射鱼雷！
+vsubatd|鱼雷发射！
 vsubate|他在我们瞄准镜里。
 vsubmoa|静音航行。
 vsubmob|他们不会发现我们靠近。
@@ -935,7 +935,7 @@ vv3lmoe|转移阵地！
 vv3lsea|准备发射！
 vv3lseb|为毁灭而武装！
 vv3lsec|火箭已加注燃料，就绪！
-vv3lsed|V三发射车。
+vv3lsed|V三火箭车。
 vv3lsee|我们保持距离吧。
 # vwaa
 vwaaata|发现敌人。

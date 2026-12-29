@@ -109,6 +109,8 @@ def main():
         if os.path.exists(J('work/text_out', n)):
             shutil.copy2(J('work/text_out', n), os.path.join(files, 'text', n))
     json.dump({'version': ver}, open(os.path.join(files, 'package.json'), 'w', encoding='utf-8'))
+    readme = open(J('installer', 'README.txt'), encoding='utf-8').read().replace('{VERSION}', ver)
+    open(os.path.join(out, '说明.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(readme)
     import build_installer
     sys.argv = [sys.argv[0]]
     build_installer.main()

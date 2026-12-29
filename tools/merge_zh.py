@@ -25,7 +25,7 @@ for r in csv.DictReader(open('lines/catalog.csv', encoding='utf-8-sig')):
     cat[r['name']] = r                                          # Yuri's Revenge comes second and wins
 rows = {r['name']: r for r in csv.DictReader(open('lines/voice.csv', encoding='utf-8-sig'))}
 fields = list(next(iter(rows.values())))
-for p in sorted(glob.glob('lines/zh/*.txt')):
+for p in sorted(set(glob.glob('lines/zh/*.txt')) - {os.path.join('lines/zh', 'movies.txt')}):
     for i, line in enumerate(open(p, encoding='utf-8'), 1):
         if not line.strip() or line[0] == '#':
             continue

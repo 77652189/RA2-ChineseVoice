@@ -158,23 +158,21 @@ namespace CNVoice
         public Mix Sub(string n) { return new Mix(F, Entries[Id(n)].Key); }
 
         // 游戏按“有符号编号”二分查找，顺序不能乱
-        public static void Write(string path, Dictionary<uint, Func<byte[]>> files, Dictionary<uint, int> sizes)
+        public static void Write(string path, Dictionary<uint, Func<byte[]>> files)
         {
             var order = files.Keys.OrderBy(i => (int)i).ToList();
             using (var o = File.Create(path))
             using (var w = new BinaryWriter(o))
             {
-                long total = sizes.Values.Sum(x => (long)x);
+                var size = new List<int>();
+                o.Position = 10 + 12 * order.Count;
+                foreach (var i in order) { var b = files[i](); size.Add(b.Length); w.Write(b); }
+                long total = size.Sum(x => (long)x);
                 if (total > uint.MaxValue) throw new Exception("合成的文件太大");
+                o.Position = 0;
                 w.Write(0u); w.Write((ushort)order.Count); w.Write((uint)total);
                 uint at = 0;
-                foreach (var i in order) { w.Write(i); w.Write(at); w.Write((uint)sizes[i]); at += (uint)sizes[i]; }
-                foreach (var i in order)
-                {
-                    var b = files[i]();
-                    if (b.Length != sizes[i]) throw new Exception("内部错误：长度不符");
-                    w.Write(b);
-                }
+                for (int k = 0; k < order.Count; k++) { w.Write(order[k]); w.Write(at); w.Write((uint)size[k]); at += (uint)size[k]; }
             }
         }
     }
@@ -322,13 +320,13 @@ namespace CNVoice
         }
     }
 
-    // ---------------------------------------------------------------- 过场动画 movie.pak：原视频 + 新音轨的差分
-    class MovieDelta { public string File; public uint Id; public int SrcSize, DstSize, Ops; public byte[] SrcSha; public long OpsAt, DataAt; }
+    // ---------------------------------------------------------------- 过场动画 movie.pak：新音轨 + 官方版的画面位置表
+    class MovieDelta { public string File; public uint Id; public int SrcSize, Ops; public byte[] Tag; public long OpsAt, DataAt; public bool Yr { get { return Tag[0] == (byte)'y'; } } }
 
     class MoviePak
     {
         public readonly List<MovieDelta> Items = new List<MovieDelta>();
-        public MoviePak(string pak, string patch)                 // 同一段动画按原件的校验值认，补丁里的优先
+        public MoviePak(string pak, string patch)                 // 同一段动画，补丁里的优先
         {
             Load(pak);
             if (patch == null) return;
@@ -336,7 +334,7 @@ namespace CNVoice
             var now = new HashSet<string>(Items.Select(Key));
             Items.AddRange(old.Where(m => !now.Contains(Key(m))));
         }
-        static string Key(MovieDelta m) { return m.Id + BitConverter.ToString(m.SrcSha); }
+        static string Key(MovieDelta m) { return m.Id + BitConverter.ToString(m.Tag); }
         void Load(string p)
         {
             using (var r = new BinaryReader(File.OpenRead(p), Encoding.ASCII))
@@ -344,27 +342,52 @@ namespace CNVoice
                 if (new string(r.ReadChars(4)) != "CNM1") throw new Exception("movie.pak 损坏");
                 int n = r.ReadInt32();
                 for (int i = 0; i < n; i++)
-                    Items.Add(new MovieDelta { File = p, Id = r.ReadUInt32(), SrcSize = r.ReadInt32(), DstSize = r.ReadInt32(), SrcSha = r.ReadBytes(20), Ops = r.ReadInt32(), OpsAt = r.ReadInt64(), DataAt = r.ReadInt64() });
+                    Items.Add(new MovieDelta { File = p, Id = r.ReadUInt32(), SrcSize = r.ReadInt32() + 0 * r.ReadInt32(), Tag = r.ReadBytes(20), Ops = r.ReadInt32(), OpsAt = r.ReadInt64(), DataAt = r.ReadInt64() });
             }
         }
-        public byte[] Apply(MovieDelta m, byte[] src)
+        // 玩家的动画和我们的声音对得上吗：帧率相同，长短差不到一秒。画面数据本身可以不同（别的语言版、重新压制过）
+        public bool Fits(MovieDelta m, byte[] head)
         {
             using (var f = File.OpenRead(m.File))
             {
-                var ops = Bin.Read(f, m.OpsAt, 8 * m.Ops);
-                f.Position = m.DataAt;
-                var o = new byte[m.DstSize];
-                int at = 0;
-                for (int i = 0; i < m.Ops; i++)
-                {
-                    uint a = Bin.U32(ops, 8 * i); int n = (int)Bin.U32(ops, 8 * i + 4);
-                    if (a == uint.MaxValue) { int got = 0, k; while (got < n && (k = f.Read(o, at + got, n - got)) > 0) got += k; if (got < n) throw new EndOfStreamException(); }
-                    else Buffer.BlockCopy(src, (int)a, o, at, n);
-                    at += n;
-                }
-                if (at != m.DstSize) throw new Exception("过场动画合成失败");
-                return o;
+                var h = Bin.Read(f, m.DataAt, 44);
+                return head.Length >= 44 && Encoding.ASCII.GetString(head, 0, 3) == "BIK" && Bin.U32(head, 40) <= 8
+                    && Bin.U32(head, 28) * (ulong)Bin.U32(h, 32) == Bin.U32(h, 28) * (ulong)Bin.U32(head, 32) && Math.Abs((long)Bin.U32(head, 8) - Bin.U32(h, 8)) <= 14;
             }
+        }
+        // Bink 文件：文件头、每帧的位置表，然后每帧是“各声道的声音包 + 画面”。画面照抄玩家的，声音换成我们的
+        public byte[] Mux(MovieDelta m, byte[] src)
+        {
+            byte[] lit;
+            using (var f = File.OpenRead(m.File))
+            {
+                var ops = Bin.Read(f, m.OpsAt, 8 * m.Ops); int n = 0;
+                for (int i = 0; i < m.Ops; i++) if (Bin.U32(ops, 8 * i) == uint.MaxValue) n += (int)Bin.U32(ops, 8 * i + 4);
+                lit = Bin.Read(f, m.DataAt, n);                   // 我们的文件头 + 一帧帧的声音包
+            }
+            int frames = (int)Bin.U32(src, 8), tracks = (int)Bin.U32(src, 40), table = 44 + 12 * tracks, mine = (int)Bin.U32(lit, 8);
+            int at = (int)(Bin.U32(lit, 56) & ~1u);
+            var o = new MemoryStream(src.Length + lit.Length);
+            o.Write(src, 0, 40); o.Write(lit, 40, 16);            // 一条声道，格式用我们的
+            int pos = 56 + 4 * (frames + 1); uint largest = 0;
+            var tab = new byte[4 * (frames + 1)];
+            o.Position = pos;
+            for (int k = 0; k < frames; k++)
+            {
+                uint a = Bin.U32(src, table + 4 * k), end = Bin.U32(src, table + 4 * k + 4) & ~1u;
+                int p = (int)(a & ~1u);
+                for (int t = 0; t < tracks; t++) p = checked(p + 4 + (int)Bin.U32(src, p));
+                if (p > end || end > src.Length) throw new Exception("动画文件损坏");
+                BitConverter.GetBytes((uint)o.Position | a & 1).CopyTo(tab, 4 * k);
+                long start = o.Position;
+                if (k < mine) { int n = 4 + (int)Bin.U32(lit, at); o.Write(lit, at, n); at += n; } else o.Write(new byte[4], 0, 4);
+                o.Write(src, p, (int)end - p);
+                largest = Math.Max(largest, (uint)(o.Position - start));
+            }
+            BitConverter.GetBytes((uint)o.Position | Bin.U32(src, table + 4 * frames) & 1).CopyTo(tab, 4 * frames);
+            var r = o.ToArray();
+            tab.CopyTo(r, 56); BitConverter.GetBytes(r.Length - 8).CopyTo(r, 4); BitConverter.GetBytes(largest).CopyTo(r, 12);
+            return r;
         }
     }
 
@@ -417,8 +440,8 @@ namespace CNVoice
         {
             var o = new List<Game>();
             if (string.IsNullOrEmpty(dir) || !Directory.Exists(dir)) return o;
-            if (File.Exists(Path.Combine(dir, "language.mix")) && File.Exists(Path.Combine(dir, "ra2.mix"))) o.Add(new Game { Dir = dir, Kind = "ra2" });
-            if (File.Exists(Path.Combine(dir, "langmd.mix")) && File.Exists(Path.Combine(dir, "ra2md.mix"))) o.Add(new Game { Dir = dir, Kind = "yr" });
+            if (File.Exists(Path.Combine(dir, "ra2.mix")) && (File.Exists(Path.Combine(dir, "language.mix")) || File.Exists(Path.Combine(dir, "game.exe")))) o.Add(new Game { Dir = dir, Kind = "ra2" });
+            if (File.Exists(Path.Combine(dir, "ra2md.mix")) && (File.Exists(Path.Combine(dir, "langmd.mix")) || File.Exists(Path.Combine(dir, "gamemd.exe")))) o.Add(new Game { Dir = dir, Kind = "yr" });
             return o;
         }
 
@@ -452,6 +475,7 @@ namespace CNVoice
                 }
             }
             catch { }
+            c.AddRange(Folders.Saved(Path.Combine(exeDir, "files")));
             c.Add(Path.GetDirectoryName(exeDir));                 // 安装包解压在游戏目录里
             var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             var o = new List<Game>();
@@ -535,17 +559,19 @@ namespace CNVoice
             else if (File.Exists(bak)) { if (File.Exists(dst)) { File.SetAttributes(dst, FileAttributes.Normal); File.Delete(dst); } File.Move(bak, dst); }
         }
 
-        string FreeMix(Game g, Dictionary<string, object> s, string key)
+        static List<string> Ours(Dictionary<string, object> s) { return new[] { "ra2_voice", "ra2_movie", "yr_voice", "yr_movie" }.Select(k => Str(s, k)).Where(x => x != null).ToList(); }
+
+        string FreeMix(Game g, Dictionary<string, object> s, string key, int above = 0)
         {
             var mine = Str(s, key);
-            if (mine != null) return mine;
+            if (mine != null && int.Parse(Regex.Match(mine, @"(\d\d)\.mix$").Groups[1].Value) > above) return mine;
             var used = new HashSet<string>(s.Values.OfType<string>(), StringComparer.OrdinalIgnoreCase);
-            for (int i = 9; i < 99; i++)                          // 02～08 留给别的补丁
+            for (int i = Math.Max(9, above + 1); i < 100; i++)                          // 02～08 留给别的补丁
             {
                 var n = (g.Yr ? "expandmd" : "expand") + i.ToString("00") + ".mix";
                 if (!File.Exists(Path.Combine(g.Dir, n)) && !used.Contains(n)) return n;
             }
-            throw new Exception("expand 编号用完了，请先清理其他 mod");
+            throw new Exception("没有可用的 expand 编号（被其他 mod 占用了）");
         }
 
         void Voice(Game g, Dictionary<string, object> s, List<string> want)
@@ -554,14 +580,28 @@ namespace CNVoice
             var comps = want.Where(c => c == "unit" || c == "eva").ToList();
             if (comps.Count == 0) { Drop(g, s, key); return; }
             Log(g.Label + "：合成语音包……");
-            var name = FreeMix(g, s, key);
             var pak = new VoicePak(Path.Combine(Files, "voice.pak"), Up.Overlay("voice"));
             var files = new Dictionary<uint, Func<byte[]>>();
-            var sizes = new Dictionary<uint, int>();
-            using (var f = File.OpenRead(Path.Combine(g.Dir, g.Yr ? "langmd.mix" : "language.mix")))
+            var main = Path.Combine(g.Dir, g.Yr ? "langmd.mix" : "language.mix");
+            if (!File.Exists(main)) throw new Exception("缺少 " + Path.GetFileName(main));
+            using (var alien = new Foreign(g, Ours(s)))
+            using (var f = File.OpenRead(main))
             {
-                var m = new Mix(f).Sub(g.Yr ? "audiomd.mix" : "audio.mix");
+                var all = new Mix(f); var inner = g.Yr ? "audiomd.mix" : "audio.mix";
+                if (!all.Has(inner)) throw new Exception(Path.GetFileName(main) + " 里没有语音包");
+                var m = all.Sub(inner);
                 byte[] idx = m.Get("audio.idx"), bag = m.Get("audio.bag");
+                // 别的 mod 自带语音包：以它的为底，只换它没动过的句子
+                var official = new Dictionary<string, uint>();
+                var other = alien.Packs.FirstOrDefault(p => alien.Voices(p) != null);
+                if (other != null)
+                {
+                    for (int i = 0, n = BitConverter.ToInt32(idx, 8); i < n; i++) official[Encoding.ASCII.GetString(idx, 12 + 36 * i, 16).Split('\0')[0].ToLowerInvariant()] = Bin.U32(idx, 12 + 36 * i + 20);
+                    var v = alien.Voices(other); idx = v.Get("audio.idx"); bag = v.Get("audio.bag");
+                    Notes.Add(g.Label + "：" + other.Name + " 自带语音，它改过的句子保持原样，其余换成中文");
+                }
+                if (Encoding.ASCII.GetString(idx, 0, 4) != "GABA") throw new Exception("语音索引的格式不认识");
+                var name = FreeMix(g, s, key, other == null ? 0 : other.No);
                 int count = BitConverter.ToInt32(idx, 8);
                 var at = new Dictionary<string, int>();
                 for (int i = 0; i < count; i++) at[Encoding.ASCII.GetString(idx, 12 + 36 * i, 16).Split('\0')[0].ToLowerInvariant()] = i;
@@ -569,12 +609,13 @@ namespace CNVoice
                 foreach (var c in pak.Clips.Where(c => comps.Contains(c.Comp)))
                 {
                     int i;
-                    if (at.TryGetValue(c.Name, out i)) swap[i] = c;
+                    if (at.TryGetValue(c.Name, out i)) { uint was; if (other == null || official.TryGetValue(c.Name, out was) && was == Bin.U32(idx, 12 + 36 * i + 20)) swap[i] = c; }
                     else if (m.Has(c.Name + ".wav"))
                     {
-                        var w = VoicePak.Wav(VoicePak.Read(c), c.Samples);
                         uint id = Mix.Id(c.Name + ".wav");
-                        files[id] = () => w; sizes[id] = w.Length;
+                        if (alien.HasFile(id)) continue;
+                        var w = VoicePak.Wav(VoicePak.Read(c), c.Samples);
+                        files[id] = () => w;
                     }
                 }
                 var o = new MemoryStream(bag.Length);
@@ -593,20 +634,21 @@ namespace CNVoice
                     BitConverter.GetBytes(off).CopyTo(idx, h + 16);
                 }
                 var nb = o.ToArray();
-                files[Mix.Id("audio.idx")] = () => idx; sizes[Mix.Id("audio.idx")] = idx.Length;
-                files[Mix.Id("audio.bag")] = () => nb; sizes[Mix.Id("audio.bag")] = nb.Length;
-                WriteMix(g, name, files, sizes);
+                files[Mix.Id("audio.idx")] = () => idx;
+                files[Mix.Id("audio.bag")] = () => nb;
+                if (swap.Count + files.Count < 3) throw new Exception("语音名称和官方版对不上");
+                WriteMix(g, name, files, nb.Length + (60L << 20));
+                if (Str(s, key) != null && Str(s, key) != name) Drop(g, s, key);
                 s[key] = name;
             }
         }
 
-        void WriteMix(Game g, string name, Dictionary<uint, Func<byte[]>> files, Dictionary<uint, int> sizes)
+        void WriteMix(Game g, string name, Dictionary<uint, Func<byte[]>> files, long need)
         {
             var dst = Path.Combine(g.Dir, name);
-            var need = sizes.Values.Sum(x => (long)x) + (50 << 20);
             var free = new DriveInfo(Path.GetPathRoot(dst)).AvailableFreeSpace + (File.Exists(dst) ? new FileInfo(dst).Length : 0);
             if (free < need) throw new Exception("硬盘空间不够，还需要 " + need / (1 << 20) + " MB");
-            try { Mix.Write(dst + ".cnvtmp", files, sizes); } catch { File.Delete(dst + ".cnvtmp"); throw; }
+            try { Mix.Write(dst + ".cnvtmp", files); } catch { File.Delete(dst + ".cnvtmp"); throw; }
             if (File.Exists(dst)) File.Delete(dst);
             File.Move(dst + ".cnvtmp", dst);
         }
@@ -625,61 +667,80 @@ namespace CNVoice
             var pak = new MoviePak(Path.Combine(Files, "movie.pak"), Up.Overlay("movie"));
             var have = pak.Items.ToLookup(m => m.Id);
             var files = new Dictionary<uint, Func<byte[]>>();
-            var sizes = new Dictionary<uint, int>();
+            long need = 50 << 20;
             var open = new List<FileStream>();
             int bad = 0, done = 0;
             try
             {
-                foreach (var a in g.Yr ? new[] { "movmd03.mix" } : new[] { "movies01.mix", "movies02.mix" })
+                var packs = Directory.GetFiles(g.Dir, g.Yr ? "movmd*.mix" : "movies*.mix").OrderBy(x => x, StringComparer.OrdinalIgnoreCase).ToList();
+                foreach (var p in packs)
                 {
-                    var p = Path.Combine(g.Dir, a);
-                    if (!File.Exists(p)) { bad++; continue; }
                     var f = File.OpenRead(p); open.Add(f);
-                    var m = new Mix(f);
+                    Mix m;
+                    try { m = new Mix(f); } catch { bad++; continue; }
                     foreach (var e in m.Entries.Keys.ToList())
                     {
                         if (files.ContainsKey(e) || !have.Contains(e)) continue;
-                        var d = have[e].FirstOrDefault(x => x.SrcSize == m.Entries[e].Value);
+                        var head = Bin.Read(f, m.Entries[e].Key, Math.Min(64, m.Entries[e].Value));
+                        var d = have[e].Where(x => x.Yr == g.Yr).OrderBy(x => x.SrcSize == m.Entries[e].Value ? 0 : 1).FirstOrDefault(x => pak.Fits(x, head));
                         if (d == null) { bad++; continue; }
                         uint id = e;
+                        need += m.Entries[e].Value / 8 * 9L;
                         files[id] = () =>
                         {
                             Log(g.Label + "：合成过场动画 " + ++done + " / " + files.Count);
                             Progress((double)done / files.Count);
                             var src = m.Get(id);
-                            using (var h = SHA1.Create()) if (!h.ComputeHash(src).SequenceEqual(d.SrcSha)) throw new Exception("过场动画和官方版本不一致，请先在 Steam 里验证游戏文件");
-                            return pak.Apply(d, src);
+                            try { return pak.Mux(d, src); } catch (Exception) { bad++; return src; }
                         };
-                        sizes[id] = d.DstSize;
                     }
                 }
-                if (files.Count == 0) { Notes.Add(g.Label + "：没有找到官方的过场动画文件，跳过了动画配音"); Drop(g, s, key); return; }
-                if (bad > 0) Notes.Add(g.Label + "：有 " + bad + " 个过场动画文件缺失或版本不同，保持原样");
+                if (files.Count == 0) { Drop(g, s, key); throw new Exception("没有找到官方的过场动画文件（精简版常常删掉它们）"); }
                 var name = FreeMix(g, s, key);
-                WriteMix(g, name, files, sizes);
+                WriteMix(g, name, files, need);
                 s[key] = name;
+                if (bad > 0) Notes.Add(g.Label + "：有 " + bad + " 段过场动画的长度和官方版不一样，中文对不上画面，保持原声");
             }
             finally { foreach (var f in open) f.Dispose(); }
         }
 
-        void Text(Game g, bool want)
+        void Text(Game g, Dictionary<string, object> s, bool want)
         {
-            var names = g.Yr ? new[] { "ra2md.csf", "subtitlemd.txt" } : new[] { "ra2.csf", "subtitle.txt" };
-            foreach (var n in names)
-                if (want) Swap(g.Dir, n, File.ReadAllBytes(Up.Overlay(n) ?? Path.Combine(Files, "text", n)));
-                else Restore(g.Dir, n);
+            string csf = g.Yr ? "ra2md.csf" : "ra2.csf", sub = g.Yr ? "subtitlemd.txt" : "subtitle.txt";
+            if (!want) { Restore(g.Dir, csf); Restore(g.Dir, sub); return; }
+            var ours = File.ReadAllBytes(Up.Overlay(csf) ?? Path.Combine(Files, "text", csf));
+            using (var alien = new Foreign(g, Ours(s)))
+            {
+                if (alien.Mod != null) throw new Exception("检测到其他 mod（" + alien.Mod + "），换掉文字会让它的单位名称错乱");
+                Letters(g.Dir, Csf.Chars(ours));
+                var theirs = new List<byte[]>();
+                foreach (var p in new[] { Path.Combine(g.Dir, Backup, csf), Path.Combine(g.Dir, csf) }) if (File.Exists(p)) { theirs.Add(File.ReadAllBytes(p)); break; }
+                foreach (var p in alien.Packs) try { if (p.Mix.Has(csf)) theirs.Add(p.Mix.Get(csf)); } catch { }
+                Swap(g.Dir, csf, Csf.AddMissing(ours, theirs));
+            }
+            Swap(g.Dir, sub, File.ReadAllBytes(Up.Overlay(sub) ?? Path.Combine(Files, "text", sub)));
         }
-        void Font(string dir, bool want)                          // 两个游戏共用一个字库
+        void Letters(string dir, HashSet<char> need)              // 两个游戏共用一个字库；缺简体字就补，不缺就不动
         {
-            var src = Path.Combine(Files, "text", "game.fnt");
-            if (want && File.Exists(src)) Swap(dir, "game.fnt", File.ReadAllBytes(src));
-            else Restore(dir, "game.fnt");
+            string loose = Path.Combine(dir, "game.fnt"), kept = Path.Combine(dir, Backup, "game.fnt"), main = Path.Combine(dir, "ra2.mix");
+            byte[] d;
+            if (File.Exists(kept)) d = File.ReadAllBytes(kept);
+            else if (File.Exists(loose) && !File.Exists(kept + ".none")) d = File.ReadAllBytes(loose);
+            else if (File.Exists(main)) using (var f = File.OpenRead(main)) d = new Mix(f).Sub("local.mix").Get("game.fnt");
+            else throw new Exception("缺少 ra2.mix，找不到游戏字库");
+            var font = new Fnt(d);
+            if (!need.Any(c => font.Lacks(c))) return;
+            Log("补充简体字库……");
+            d = font.Filled(); font = new Fnt(d);
+            int lost = need.Count(c => font.Lacks(c));
+            if (lost > 0) throw new Exception("游戏字库缺 " + lost + " 个简体字，系统里也没有宋体可以补，装上会显示成方框");
+            Swap(dir, "game.fnt", d);
         }
 
         void Taunts(string dir, bool want)
         {
             var folder = Path.Combine(dir, "Taunts");
-            if (!Directory.Exists(folder)) { if (want) Notes.Add("游戏里没有 Taunts 文件夹，跳过了嘲讽语音"); return; }
+            if (!Directory.Exists(folder)) { if (want) throw new Exception("游戏里没有 Taunts 文件夹"); return; }
             var pak = new VoicePak(Path.Combine(Files, "voice.pak"), Up.Overlay("voice"));
             foreach (var c in pak.Clips.Where(c => c.Comp == "taunt"))
                     if (want) Swap(dir, "Taunts\\" + c.Name + ".wav", VoicePak.Wav(VoicePak.Read(c), c.Samples));
@@ -689,6 +750,7 @@ namespace CNVoice
         void SetSpeed(Game g, bool want)
         {
             var exe = Path.Combine(g.Dir, g.Yr ? "gamemd.exe" : "game.exe");
+            if (want && g.Yr && File.Exists(Path.Combine(g.Dir, "Syringe.exe")) && !File.Exists(Path.Combine(g.Dir, "gamemd-spawn.exe"))) throw new Exception("这里装了 Ares 类 mod，它会核对游戏程序，改了可能启动不了");
             if (!File.Exists(exe)) { if (want) throw new Exception("没有找到 " + Path.GetFileName(exe)); return; }
             var old = File.ReadAllBytes(exe);
             var now = Speed.Patch(old, want);
@@ -703,26 +765,35 @@ namespace CNVoice
             var had = List(s, g.Kind);
             var other = List(s, g.Yr ? "ra2" : "yr");
             var done = had.ToList();
+            // 某一项装不上：说明原因，继续装别的。卸载时出错照样报错
+            Func<string, Action, bool> soft = (what, act) =>
+            {
+                try { act(); return true; }
+                catch (UnauthorizedAccessException) { throw; }
+                catch (Exception e) { Notes.Add(g.Label + "：" + what + "没有装。" + e.Message + "。其他内容不受影响"); return false; }
+            };
             Action<string, Action> step = (id, act) =>
             {
                 if (!want.Contains(id) && !had.Contains(id)) return;
-                act();
+                if (!want.Contains(id)) act();
+                else if (!soft(Comps.Where(c => c.Id == id).Select(c => c.Name).FirstOrDefault() ?? id, act)) { if (id == "movie" && Str(s, g.Kind + "_movie") == null) { done.Remove(id); s[g.Kind] = done; Save(g.Dir, s); } return; }
                 done.Remove(id); if (want.Contains(id)) done.Add(id);
                 s[g.Kind] = done; s[g.Kind + "_version"] = Version; s[g.Kind + "_build"] = Up.NowBuild; Save(g.Dir, s);
             };
             Progress(0);
             if (new[] { "unit", "eva" }.Any(x => want.Contains(x) || had.Contains(x)))
             {
-                Voice(g, s, want);
-                foreach (var id in new[] { "unit", "eva" }) { done.Remove(id); if (want.Contains(id)) done.Add(id); }
-                s[g.Kind] = done; s[g.Kind + "_version"] = Version; s[g.Kind + "_build"] = Up.NowBuild; Save(g.Dir, s);
+                Action voice = () =>
+                {
+                    Voice(g, s, want);
+                    foreach (var id in new[] { "unit", "eva" }) { done.Remove(id); if (want.Contains(id)) done.Add(id); }
+                    s[g.Kind] = done; s[g.Kind + "_version"] = Version; s[g.Kind + "_build"] = Up.NowBuild; Save(g.Dir, s);
+                };
+                if (want.Contains("unit") || want.Contains("eva")) soft("语音", voice); else voice();
             }
-            step("text", () => { Log(g.Label + "：更换文字……"); Text(g, want.Contains("text")); Font(g.Dir, want.Contains("text") || other.Contains("text")); });
+            step("text", () => { Log(g.Label + "：更换文字……"); Text(g, s, want.Contains("text")); if (!want.Contains("text") && !other.Contains("text")) Restore(g.Dir, "game.fnt"); });
             step("taunt", () => { Log(g.Label + "：更换嘲讽语音……"); Taunts(g.Dir, want.Contains("taunt") || other.Contains("taunt")); });
-            if (want.Contains("speed") || had.Contains("speed"))
-                try { step("speed", () => SetSpeed(g, want.Contains("speed"))); }
-                catch (UnauthorizedAccessException) { throw; }
-                catch (Exception e) { Notes.Add(g.Label + "：" + e.Message + "，其他内容不受影响"); }
+            step("speed", () => SetSpeed(g, want.Contains("speed")));
             step("movie", () => Movies(g, s, want.Contains("movie")));
             var bak = Path.Combine(g.Dir, Backup);
             if (Directory.Exists(bak) && !Directory.EnumerateFiles(bak, "*", SearchOption.AllDirectories).Any()) Directory.Delete(bak, true);

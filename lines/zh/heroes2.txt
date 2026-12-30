@@ -84,7 +84,7 @@ ibrumoc||大笑，保留原声
 ibrumod|好的！
 ibrumoe|太好了！
 ibruata|到爸爸这儿来！
-ibruatb|你完蛋了，朋友！|(unclear) ..., my friend!
+ibruatb|他们不是我的朋友！|They are not my friend!
 ibruatc|把午饭钱交出来！
 ibruatd|玩耍时间到！
 ibruate|我要撕碎你！

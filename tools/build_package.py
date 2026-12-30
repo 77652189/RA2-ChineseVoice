@@ -21,7 +21,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, 'tools')]
 from ra2voice import audio_io, bank                           # noqa: E402
 
 J = lambda *a: os.path.join(ROOT, *a)                          # noqa: E731
-TEXT = ('ra2.csf', 'ra2md.csf', 'subtitle.txt', 'subtitlemd.txt', 'game.fnt')
+TEXT = ('ra2.csf', 'ra2md.csf', 'subtitle.txt', 'subtitlemd.txt')
 # hosted manifest (manifest.json + patch files, one GitHub release each); the installer reads it when the player asks
 UPDATE_URL = os.environ.get('RA2CNV_UPDATE_URL', 'https://github.com/77652189/RA2-ChineseVoice/releases/latest/download/manifest.json')
 UPDATE_MIRRORS = []                                            # URL prefixes tried after a direct download fails
@@ -113,7 +113,10 @@ def movie_pak(dst, only=None):
             continue
         seen.add((i, name))
         src, new = open(J('work/movies', name + '.bik'), 'rb').read(), open(p, 'rb').read()
-        items.append((int(i, 16), len(src), len(new), hashlib.sha1(src).digest(), *delta(src, new)))
+        ops, lit = delta(src, new)
+        # which game's movie it is (both use the same names), then what tells two versions apart in an update
+        copied = name.split('_')[0].encode().ljust(4, b'\0') + hashlib.sha1(src).digest()[:16]
+        items.append((int(i, 16), len(src), len(new), copied, ops, lit))
     if not items:
         return print('no movies')
     with open(dst, 'wb') as o:

@@ -168,7 +168,7 @@ namespace CNVoice
             var mod = new Mod(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "files"));
             var want = comps == "all" ? mod.Comps.Select(c => c.Id).ToList() : comps == "none" ? new List<string>() : comps.Split(',').ToList();
             int bad = 0;
-            foreach (var g in Mod.GamesIn(dir).Where(g => kinds.Split(',').Contains(g.Kind)))
+            foreach (var g in Folders.Near(dir).Where(g => kinds.Split(',').Contains(g.Kind)))
             {
                 try { mod.Apply(g, want); Console.WriteLine(g.Kind + ": " + string.Join(",", mod.Installed(g))); }
                 catch (Exception e) { Console.WriteLine(g.Kind + " ERROR " + e); bad++; }
@@ -279,9 +279,10 @@ namespace CNVoice
             using (var d = new System.Windows.Forms.FolderBrowserDialog { Description = "选择红色警戒2 的安装文件夹（里面有 ra2.mix 或 ra2md.mix）" })
             {
                 if (d.ShowDialog() != System.Windows.Forms.DialogResult.OK) return;
-                var found = Mod.GamesIn(d.SelectedPath.TrimEnd('\\'));
-                if (found.Count == 0) { MessageBox.Show("这个文件夹里没有红色警戒2（缺少 ra2.mix / language.mix 或 ra2md.mix / langmd.mix）。", "红色警戒2 中文配音", MessageBoxButton.OK, MessageBoxImage.Information); return; }
+                var found = Folders.Near(d.SelectedPath);
+                if (found.Count == 0) { MessageBox.Show("这个文件夹里没有找到红色警戒2。\n\n请选游戏所在的文件夹：原版里面有 ra2.mix 和 game.exe，尤里的复仇有 ra2md.mix 和 gamemd.exe。\n不确定在哪：右键桌面上的游戏图标 → 打开文件所在的位置。", "红色警戒2 中文配音", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 foreach (var g in found) AddGame(g);
+                Folders.Save(mod.Files, found.Select(g => g.Dir));
                 Refresh();
             }
         }

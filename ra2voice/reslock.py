@@ -26,7 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def shared_dir():
-    return os.environ.get('RA3_SHARED') or os.path.join(os.path.dirname(ROOT), 'shared')
+    return os.environ.get('RA3_SHARED') or os.path.join(os.path.dirname(ROOT), 'RA3Modding', 'shared')  # this repository sits beside the lab folder
 
 
 def _path(name):

@@ -145,10 +145,24 @@ def CC(t):
     return CC.c.convert(t)
 
 
+def cached(name, rows, pick, wav, reuse):
+    """mix(), or its earlier result when neither the lines nor the chosen takes changed (--reuse)."""
+    key = json.dumps([rows, [pick.get(r['key']) for r in rows]], ensure_ascii=False, sort_keys=True)
+    p = os.path.join(M, 'out', name + '.json')
+    if reuse and os.path.exists(p) and os.path.exists(p[:-5] + '.bik'):
+        old = json.load(open(p, encoding='utf-8'))
+        if old['key'] == key:
+            return old['result']
+    r = mix(name, rows, pick, wav)
+    json.dump({'key': key, 'result': r}, open(p, 'w', encoding='utf-8'), ensure_ascii=False)
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--only', nargs='*')
     ap.add_argument('--wav', action='store_true')
+    ap.add_argument('--reuse', action='store_true')
     a = ap.parse_args()
     rows = json.load(open(os.path.join(M, 'lines.json'), encoding='utf-8'))
     pick = json.load(open(os.path.join(M, 'pick.json')))
@@ -158,7 +172,8 @@ def main():
     names = [n for n in by if not a.only or n in a.only or by[n][0]['movie'] in a.only]
     done = {}
     with concurrent.futures.ProcessPoolExecutor(4) as ex:
-        for name, placed, notes in ex.map(mix, names, [by[n] for n in names], [pick] * len(names), [a.wav] * len(names)):
+        for name, placed, notes in ex.map(cached, names, [by[n] for n in names], [pick] * len(names), [a.wav] * len(names),
+                                          [a.reuse] * len(names)):
             done[by[name][0]['game'], by[name][0]['movie']] = placed
             if notes:
                 print('runs into the next line:', notes)

@@ -27,7 +27,7 @@ for n in sys.argv[1:] or sorted(f[:-4] for f in os.listdir(os.path.join(M, 'out'
     text = ''
     for a, b in stretches(y):
         with throttle.work():
-            text += asr({'raw': y[int(a * 16000):int(b * 16000)], 'sampling_rate': 16000}, generate_kwargs={'task': 'transcribe', 'language': 'zh', 'max_new_tokens': 200})['text'] + ' '
+            text += asr({'raw': y[int(a * 16000):int(b * 16000)], 'sampling_rate': 16000}, generate_kwargs={'task': 'transcribe', 'max_new_tokens': 200})['text'] + ' '
     want = ''.join(r['zh'] for r in rows[n])
     done[n] = [t, round(base.cer(want, text), 2), re.findall(r'[A-Za-z]{4,}', text), text]
     print(n, rows[n][0]['movie'], done[n][1:3], text[:300], flush=True)

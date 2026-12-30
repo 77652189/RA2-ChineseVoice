@@ -488,8 +488,8 @@ namespace CNVoice
         }
         static string Str(Dictionary<string, object> s, string k) { object v; return s.TryGetValue(k, out v) ? v as string : null; }
         public List<string> Installed(Game g) { return List(State(g.Dir), g.Kind); }
-        public string InstalledVersion(Game g) { return Str(State(g.Dir), "version"); }
-        public string InstalledBuild(Game g) { return Str(State(g.Dir), "build") ?? ""; }
+        public string InstalledVersion(Game g) { return Str(State(g.Dir), g.Kind + "_version"); }
+        public string InstalledBuild(Game g) { return Str(State(g.Dir), g.Kind + "_build") ?? ""; }
 
         public bool Behind(Game g) { return Installed(g).Count > 0 && string.CompareOrdinal(InstalledBuild(g), Up.NowBuild) < 0; }
 
@@ -708,14 +708,14 @@ namespace CNVoice
                 if (!want.Contains(id) && !had.Contains(id)) return;
                 act();
                 done.Remove(id); if (want.Contains(id)) done.Add(id);
-                s[g.Kind] = done; s["version"] = Version; s["build"] = Up.NowBuild; Save(g.Dir, s);
+                s[g.Kind] = done; s[g.Kind + "_version"] = Version; s[g.Kind + "_build"] = Up.NowBuild; Save(g.Dir, s);
             };
             Progress(0);
             if (new[] { "unit", "eva" }.Any(x => want.Contains(x) || had.Contains(x)))
             {
                 Voice(g, s, want);
                 foreach (var id in new[] { "unit", "eva" }) { done.Remove(id); if (want.Contains(id)) done.Add(id); }
-                s[g.Kind] = done; s["version"] = Version; s["build"] = Up.NowBuild; Save(g.Dir, s);
+                s[g.Kind] = done; s[g.Kind + "_version"] = Version; s[g.Kind + "_build"] = Up.NowBuild; Save(g.Dir, s);
             }
             step("text", () => { Log(g.Label + "：更换文字……"); Text(g, want.Contains("text")); Font(g.Dir, want.Contains("text") || other.Contains("text")); });
             step("taunt", () => { Log(g.Label + "：更换嘲讽语音……"); Taunts(g.Dir, want.Contains("taunt") || other.Contains("taunt")); });

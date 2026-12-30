@@ -17,7 +17,8 @@ for r in json.load(open(os.path.join(M, 'lines.json'), encoding='utf-8')):
     rows.setdefault(r['name'], []).append(r)
 P = os.path.join(M, 'check.json')
 done = json.load(open(P, encoding='utf-8')) if os.path.exists(P) else {}
-for n in sys.argv[1:] or sorted(f[:-4] for f in os.listdir(os.path.join(M, 'out')) if f.endswith('.bik')):
+only = os.path.join(ROOT, 'work', 'check_only.txt')             # movies touched since the last full check
+for n in sys.argv[1:] or (open(only).read().split() if os.path.exists(only) else None) or sorted(f[:-4] for f in os.listdir(os.path.join(M, 'out')) if f.endswith('.bik')):
     p = os.path.join(M, 'out', n + '.bik')
     t = int(os.path.getmtime(p))
     if done.get(n, [0])[0] == t:

@@ -2,7 +2,7 @@
 
 《命令与征服：红色警戒2》和资料片《尤里的复仇》的社区非盈利 AI 普通话配音：单位语音、三套 EVA、战役与教学对话、过场动画、嘲讽语音，外加重新核对过的简体中文文字，和可选的 4.5 速。音色参考原版配音（IndexTTS2）。每一部分都可以单独勾选，两个游戏也可以分开装，随时能全部卸载还原。
 
-**状态：制作中，还没有正式发布。** 发布后安装包会放在 [Releases](https://github.com/77652189/RA2-ChineseVoice/releases)。
+**v1.0 已发布**：到 [Releases](https://github.com/77652189/RA2-ChineseVoice/releases/latest) 下载 `RA2-ChineseVoice_v1.0.zip`，解压后运行里面的安装程序。念错、翻错的地方欢迎在 Issues 里告诉我，会通过在线更新修。
 
 姊妹项目：[红警3 / 起义时刻 AI 中文配音](https://github.com/77652189/RA3-ChineseVoice)。
 

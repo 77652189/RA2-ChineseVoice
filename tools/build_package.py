@@ -4,6 +4,7 @@
 voice.pak   our clips, already IMA-encoded; the installer splices them into the player's own audio archives
 movie.pak   per movie: copy ranges of the player's own file + our new sound packets (tools/movie_mix.py makes work/movies/out)
 """
+import concurrent.futures
 import csv
 import hashlib
 import json
@@ -27,18 +28,30 @@ def component(name, store):
     return 'unit' if store == 'bag' else 'eva'                 # wav store: EVA, missions, tutorial, World Domination
 
 
+def encoded(path):
+    """(samples, IMA bytes); kept in work/ima because encoding every clip takes minutes."""
+    raw = open(path, 'rb').read()
+    c = J('work/ima', hashlib.sha1(raw).hexdigest())
+    if os.path.exists(c):
+        b = open(c, 'rb').read()
+        return struct.unpack('<I', b[:4])[0], b[4:]
+    pcm = audio_io.to_int16(audio_io.load_mono(path, 22050))
+    d = bank.ima_encode(pcm)
+    os.makedirs(J('work/ima'), exist_ok=True)
+    with open(c + '.tmp', 'wb') as f:
+        f.write(struct.pack('<I', len(pcm)) + d)
+    os.replace(c + '.tmp', c)
+    return len(pcm), d
+
+
 def voice_pak(dst):
     store = {r['name'].lower(): r['store'] for r in csv.DictReader(open(J('lines/voice.csv'), encoding='utf-8-sig'))}
     store['spsydom'] = 'bag'
-    rows, blobs, at = [], [], 0
-    for f in sorted(os.listdir(J('voices'))):
-        n = f[:-4]
-        if not f.endswith('.wav') or not (n in store or n.startswith('tau')):
-            continue
-        pcm = audio_io.to_int16(audio_io.load_mono(J('voices', f), 22050))
-        d = bank.ima_encode(pcm)
-        rows.append((n, component(n, store.get(n)), len(pcm), len(d)))
-        blobs.append(d)
+    names = [f[:-4] for f in sorted(os.listdir(J('voices'))) if f.endswith('.wav') and (f[:-4] in store or f.startswith('tau'))]
+    with concurrent.futures.ProcessPoolExecutor(6) as ex:
+        done = list(ex.map(encoded, [J('voices', n + '.wav') for n in names], chunksize=20))
+    rows = [(n, component(n, store.get(n)), k, len(d)) for n, (k, d) in zip(names, done)]
+    blobs = [d for _, d in done]
     at = 8 + 36 * len(rows)
     with open(dst, 'wb') as o:
         o.write(b'CNV1' + struct.pack('<I', len(rows)))

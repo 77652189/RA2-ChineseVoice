@@ -37,6 +37,10 @@ def refs():
         for r in rows:
             if r['name'] == n:
                 r['timbre'] = r['key'] if r['b'] - r['a'] >= SHORT else best.get(r['color'], (0, r['key']))[1]
+    # the official subtitles sometimes give two people one colour: who really speaks a short line, settled by voice print (12-29)
+    fix = json.load(open(os.path.join(ROOT, 'lines', 'movie_timbre.json')))
+    for r in rows:
+        r['timbre'] = fix.get(r['key'], r['timbre'])
     json.dump(rows, open(os.path.join(M, 'lines.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print(len(rows), 'lines', round(sum(r['b'] - r['a'] for r in rows)), 's in', len({r['name'] for r in rows}), 'movies')
     slow = [(r['key'], round(len(r['zh']) / (r['b'] - r['a']), 1), r['zh']) for r in rows if len(r['zh']) / (r['b'] - r['a']) > 6.5]

@@ -6,6 +6,7 @@ movie.pak   per movie: copy ranges of the player's own file + our new sound pack
 """
 import concurrent.futures
 import csv
+import datetime
 import hashlib
 import json
 import os
@@ -20,6 +21,10 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, 'tools')]
 from ra2voice import audio_io, bank                           # noqa: E402
 
 J = lambda *a: os.path.join(ROOT, *a)                          # noqa: E731
+TEXT = ('ra2.csf', 'ra2md.csf', 'subtitle.txt', 'subtitlemd.txt', 'game.fnt')
+# hosted manifest (manifest.json + patch files, one GitHub release each); the installer reads it when the player asks
+UPDATE_URL = os.environ.get('RA2CNV_UPDATE_URL', 'https://github.com/77652189/RA2-ChineseVoice/releases/latest/download/manifest.json')
+UPDATE_MIRRORS = []                                            # URL prefixes tried after a direct download fails
 
 
 def component(name, store):
@@ -44,10 +49,20 @@ def encoded(path):
     return len(pcm), d
 
 
-def voice_pak(dst):
+def index():
+    """What a package made now would hold: {voice: {clip: hash}, movie: {name: hash}, text: {file: hash}}. Patches are cut against it."""
+    h = lambda q: hashlib.sha1(open(q, 'rb').read()).hexdigest()   # noqa: E731
+    out = J('work/movies/out')
+    return {'voice': {f[:-4]: h(J('voices', f)) for f in sorted(os.listdir(J('voices'))) if f.endswith('.wav')},
+            'movie': {f[:-4]: h(os.path.join(out, f)) for f in sorted(os.listdir(out)) if f.endswith('.bik')} if os.path.isdir(out) else {},
+            'text': {n: h(J('work/text_out', n)) for n in TEXT if os.path.exists(J('work/text_out', n))}}
+
+
+def voice_pak(dst, only=None):
     store = {r['name'].lower(): r['store'] for r in csv.DictReader(open(J('lines/voice.csv'), encoding='utf-8-sig'))}
     store['spsydom'] = 'bag'
-    names = [f[:-4] for f in sorted(os.listdir(J('voices'))) if f.endswith('.wav') and (f[:-4] in store or f.startswith('tau'))]
+    names = [f[:-4] for f in sorted(os.listdir(J('voices'))) if f.endswith('.wav') and (f[:-4] in store or f.startswith('tau'))
+             and (only is None or f[:-4] in only)]
     with concurrent.futures.ProcessPoolExecutor(6) as ex:
         done = list(ex.map(encoded, [J('voices', n + '.wav') for n in names], chunksize=20))
     rows = [(n, component(n, store.get(n)), k, len(d)) for n, (k, d) in zip(names, done)]
@@ -88,13 +103,13 @@ def delta(src, dst):
     return ops, b''.join(lit)
 
 
-def movie_pak(dst):
+def movie_pak(dst, only=None):
     out = J('work/movies/out')
     items = []
     seen = set()
     for _, i, name in json.load(open(J('work/movies/index.json'), encoding='utf-8')):
         p = os.path.join(out, name + '.bik')
-        if (i, name) in seen or not os.path.exists(p):
+        if (i, name) in seen or not os.path.exists(p) or (only is not None and name not in only):
             continue
         seen.add((i, name))
         src, new = open(J('work/movies', name + '.bik'), 'rb').read(), open(p, 'rb').read()
@@ -119,10 +134,16 @@ def main():
     os.makedirs(os.path.join(files, 'text'), exist_ok=True)
     voice_pak(os.path.join(files, 'voice.pak'))
     movie_pak(os.path.join(files, 'movie.pak'))
-    for n in ('ra2.csf', 'ra2md.csf', 'subtitle.txt', 'subtitlemd.txt', 'game.fnt'):
+    for n in TEXT:
         if os.path.exists(J('work/text_out', n)):
             shutil.copy2(J('work/text_out', n), os.path.join(files, 'text', n))
-    json.dump({'version': ver}, open(os.path.join(files, 'package.json'), 'w', encoding='utf-8'))
+    build = datetime.datetime.now().strftime('%Y%m%d-%H%M')
+    json.dump({'version': ver, 'build': build, 'base': build, 'update_url': UPDATE_URL, 'update_mirrors': UPDATE_MIRRORS},
+              open(os.path.join(files, 'package.json'), 'w', encoding='utf-8'), indent=1)
+    if len(sys.argv) <= 2:                                     # a release, not a test folder: later patches need its index
+        os.makedirs(J('releases'), exist_ok=True)
+        json.dump(dict(version=ver, build=build, **index()), open(J('releases', build + '.json'), 'w', encoding='utf-8'), indent=0)
+        json.dump({'patches': [], 'mirrors': UPDATE_MIRRORS}, open(J('release', 'manifest.json'), 'w', encoding='utf-8'), indent=1)
     readme = open(J('installer', 'README.txt'), encoding='utf-8').read().replace('{VERSION}', ver)
     open(os.path.join(out, '说明.txt'), 'w', encoding='utf-8-sig', newline='\r\n').write(readme)
     import build_installer

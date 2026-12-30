@@ -34,6 +34,8 @@ def main():
                 json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
         json.dump(cache, open(cp, 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     pick, qc = {}, []
+    lp = os.path.join(ROOT, 'lines', 'movie_locked.json')      # {line: take} settled by pitch or by a listener
+    locked = json.load(open(lp)) if os.path.exists(lp) else {}
     for r, nxt in zip(rows, rows[1:] + [None]):
         slot = (nxt['a'] if nxt and nxt['name'] == r['name'] else r['b'] + 1.5) - r['a'] - 0.08
         best = []
@@ -45,7 +47,7 @@ def main():
             best.append((e + base.PAUSE_PENALTY * gaps + 2 * max(0.0, sec / slot - 1.05) + 0.5 * max(0.0, sec / (r['b'] - r['a']) - 1.3), os.path.basename(p), e, gaps, sec))
         if not best:
             continue
-        s = min(best)
+        s = min([t for t in best if t[1] == locked.get(r['key'])] or best)
         pick[r['key']] = s[1]
         flag = '+'.join(k for k, bad in (('READ', s[2] > 0.2), ('PAUSE', s[3] > 0), ('OVER', s[4] > slot * 1.15)) if bad)
         qc.append([r['key'], r['movie'], r['zh'], cache[ident(os.path.join(M, 'cand', s[1]))], round(s[2], 2), s[3], round(r['b'] - r['a'], 2), round(slot, 2), round(s[4], 2), s[1], flag])

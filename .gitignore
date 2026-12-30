@@ -16,3 +16,4 @@ __pycache__/
 !/lines/text/
 /lines/text/base.tsv
 /lines/text/final.csv
+installer/gui/out/

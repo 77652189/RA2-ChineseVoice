@@ -96,6 +96,7 @@ namespace CNVoice
           </StackPanel>
         </StackPanel>
         <StackPanel Orientation='Horizontal' HorizontalAlignment='Right' VerticalAlignment='Top' Margin='0,7,52,0'>
+          <TextBlock x:Name='Upd' Text='检查更新' FontSize='13' Foreground='#C9CDD3' Cursor='Hand'/>
         </StackPanel>
         <Button x:Name='Close' Content='✕' HorizontalAlignment='Right' VerticalAlignment='Top' Width='36' Height='32' Padding='0'
                 Style='{StaticResource Btn}' Background='Transparent' FontSize='14'/>
@@ -151,6 +152,7 @@ namespace CNVoice
         {
             // 测试用：--dir 目录 --games ra2,yr --components all|none|unit,eva,...
             int di = Array.IndexOf(args, "--dir");
+            if (di >= 0 && Array.IndexOf(args, "--update") >= 0) return CliUpdate(args[di + 1]);
             if (di >= 0) return Cli(args[di + 1], args[Array.IndexOf(args, "--games") + 1], args[Array.IndexOf(args, "--components") + 1]);
             var app = new Application();
             var a = new App();
@@ -176,6 +178,20 @@ namespace CNVoice
             return bad;
         }
 
+        static int CliUpdate(string dir)                          // 测试用：--dir 目录 --update
+        {
+            var mod = new Mod(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "files"));
+            try
+            {
+                var p = mod.Up.Check();
+                if (p != null) mod.Up.Download(p, x => { });
+                Console.WriteLine(p == null ? "package is up to date: " + mod.Up.NowBuild : "downloaded " + p.Build + " v" + p.Version);
+                foreach (var g in Mod.GamesIn(dir).Where(g => mod.Behind(g))) { mod.Apply(g, mod.Installed(g)); Console.WriteLine(g.Kind + ": updated to " + mod.InstalledVersion(g) + " " + mod.InstalledBuild(g)); }
+                return 0;
+            }
+            catch (Exception e) { Console.WriteLine("ERROR " + e.Message); return 1; }
+        }
+
         void Start(Application app)
         {
             exeDir = AppDomain.CurrentDomain.BaseDirectory.TrimEnd('\\');
@@ -187,7 +203,9 @@ namespace CNVoice
             }
             mod = new Mod(files);
             win = (Window)XamlReader.Parse(Xaml);
-            Find<TextBlock>("Sub").Text = "AI 普通话配音 · 简体中文文字 · v" + mod.Version + " · 社区非盈利作品";
+            if (mod.Up.Url == "") Find<TextBlock>("Upd").Visibility = Visibility.Collapsed;
+            Find<TextBlock>("Upd").MouseLeftButtonDown += (s, e) => { e.Handled = true; CheckUpdates(); };
+            ShowVersion();
             Find<Grid>("Header").MouseLeftButtonDown += (s, e) => { if (e.ButtonState == MouseButtonState.Pressed) win.DragMove(); };
             Find<Button>("Close").Click += (s, e) => win.Close();
             win.Closing += (s, e) => { if (busy) { e.Cancel = true; Find<TextBlock>("Status").Text = "正在处理，请等它完成再关闭"; } };
@@ -228,6 +246,8 @@ namespace CNVoice
             app.Run(win);
         }
 
+        void ShowVersion() { Find<TextBlock>("Sub").Text = "AI 普通话配音 · 简体中文文字 · v" + mod.Version + " · 社区非盈利作品"; }
+
         void AddGame(Game g)
         {
             if (games.Any(x => x.Kind == g.Kind && string.Equals(x.Dir, g.Dir, StringComparison.OrdinalIgnoreCase))) return;
@@ -263,6 +283,44 @@ namespace CNVoice
                 if (found.Count == 0) { MessageBox.Show("这个文件夹里没有红色警戒2（缺少 ra2.mix / language.mix 或 ra2md.mix / langmd.mix）。", "红色警戒2 中文配音", MessageBoxButton.OK, MessageBoxImage.Information); return; }
                 foreach (var g in found) AddGame(g);
                 Refresh();
+            }
+        }
+
+        async void CheckUpdates()
+        {
+            if (busy) return;
+            var status = Find<TextBlock>("Status");
+            var buttons = new[] { "Install", "Uninstall" }.Select(Find<Button>).ToList();
+            busy = true; buttons.ForEach(b => b.IsEnabled = false);
+            mod.Notes.Clear();
+            string say = "";
+            try
+            {
+                status.Text = "正在检查更新……";
+                Patch p;
+                try { p = await Task.Run(() => mod.Up.Check()); }
+                catch (Exception ex) { say = "检查更新失败（连不上更新服务器），也可以到网盘下载最新的完整安装包"; status.ToolTip = ex.Message; return; }
+                var behind = games.Where(g => mod.Behind(g)).ToList();
+                if (p == null && behind.Count == 0) { say = "已经是最新版本 v" + mod.Version; return; }
+                if (p != null)
+                {
+                    if (MessageBox.Show(win, "发现新版本 v" + p.Version + "\n\n" + p.Notes + "\n\n需要下载约 " + Math.Max(1, p.Size / 1000000) + " MB，现在更新吗？", "红色警戒2 中文配音 · 更新", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+                    status.Text = "正在下载更新……";
+                    await Task.Run(() => mod.Up.Download(p, mod.Progress));
+                    ShowVersion();
+                }
+                behind = games.Where(g => mod.Behind(g)).ToList();
+                await Task.Run(() => { foreach (var g in behind) mod.Apply(g, mod.Installed(g)); });
+                say = behind.Count > 0 ? "更新完成，可以启动游戏了" : "更新已下载，点“安装 / 更新”装进游戏";
+            }
+            catch (UnauthorizedAccessException) { say = "更新没有完成：没有写入权限，请右键安装程序，选“以管理员身份运行”"; }
+            catch (Exception ex) { say = "更新没有完成，可以稍后再试"; MessageBox.Show(win, ex.Message, "更新没有完成"); }
+            finally
+            {
+                buttons.ForEach(b => b.IsEnabled = true); busy = false;
+                Refresh();
+                if (say != "") status.Text = say;
+                if (mod.Notes.Count > 0) MessageBox.Show(win, string.Join("\n\n", mod.Notes), "完成，有几点说明");
             }
         }
 

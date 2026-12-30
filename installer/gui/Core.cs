@@ -180,25 +180,31 @@ namespace CNVoice
     }
 
     // ---------------------------------------------------------------- 语音包 voice.pak
-    class Clip { public string Name, Comp; public int Samples, Size; public long At; }
+    class Clip { public string Name, Comp, File; public int Samples, Size; public long At; }
 
     class VoicePak
     {
-        readonly string path;
         public readonly List<Clip> Clips = new List<Clip>();
-        public VoicePak(string p)
+        public VoicePak(string pak, string patch)                 // patch：在线更新里的同名句子替换包里的
         {
-            path = p;
+            Load(pak);
+            if (patch == null) return;
+            var old = Clips.ToList(); Clips.Clear(); Load(patch);
+            var now = new HashSet<string>(Clips.Select(c => c.Name));
+            Clips.InsertRange(0, old.Where(c => !now.Contains(c.Name)));
+        }
+        void Load(string p)
+        {
             using (var r = new BinaryReader(File.OpenRead(p), Encoding.ASCII))
             {
                 if (new string(r.ReadChars(4)) != "CNV1") throw new Exception("voice.pak 损坏");
                 int n = r.ReadInt32();
                 for (int i = 0; i < n; i++)
-                    Clips.Add(new Clip { Name = Encoding.ASCII.GetString(r.ReadBytes(16)).TrimEnd('\0'), Comp = Encoding.ASCII.GetString(r.ReadBytes(8)).TrimEnd('\0'),
+                    Clips.Add(new Clip { File = p, Name = Encoding.ASCII.GetString(r.ReadBytes(16)).TrimEnd('\0'), Comp = Encoding.ASCII.GetString(r.ReadBytes(8)).TrimEnd('\0'),
                                          Samples = r.ReadInt32(), At = r.ReadUInt32(), Size = r.ReadInt32() });
             }
         }
-        public Stream Open() { return File.OpenRead(path); }
+        public static byte[] Read(Clip c) { using (var f = File.OpenRead(c.File)) return Bin.Read(f, c.At, c.Size); }
 
         public static byte[] Wav(byte[] data, int samples)      // 和游戏自带的一样：IMA ADPCM 单声道 22050 Hz
         {
@@ -317,26 +323,33 @@ namespace CNVoice
     }
 
     // ---------------------------------------------------------------- 过场动画 movie.pak：原视频 + 新音轨的差分
-    class MovieDelta { public uint Id; public int SrcSize, DstSize, Ops; public byte[] SrcSha; public long OpsAt, DataAt; }
+    class MovieDelta { public string File; public uint Id; public int SrcSize, DstSize, Ops; public byte[] SrcSha; public long OpsAt, DataAt; }
 
     class MoviePak
     {
-        readonly string path;
         public readonly List<MovieDelta> Items = new List<MovieDelta>();
-        public MoviePak(string p)
+        public MoviePak(string pak, string patch)                 // 同一段动画按原件的校验值认，补丁里的优先
         {
-            path = p;
+            Load(pak);
+            if (patch == null) return;
+            var old = Items.ToList(); Items.Clear(); Load(patch);
+            var now = new HashSet<string>(Items.Select(Key));
+            Items.AddRange(old.Where(m => !now.Contains(Key(m))));
+        }
+        static string Key(MovieDelta m) { return m.Id + BitConverter.ToString(m.SrcSha); }
+        void Load(string p)
+        {
             using (var r = new BinaryReader(File.OpenRead(p), Encoding.ASCII))
             {
                 if (new string(r.ReadChars(4)) != "CNM1") throw new Exception("movie.pak 损坏");
                 int n = r.ReadInt32();
                 for (int i = 0; i < n; i++)
-                    Items.Add(new MovieDelta { Id = r.ReadUInt32(), SrcSize = r.ReadInt32(), DstSize = r.ReadInt32(), SrcSha = r.ReadBytes(20), Ops = r.ReadInt32(), OpsAt = r.ReadInt64(), DataAt = r.ReadInt64() });
+                    Items.Add(new MovieDelta { File = p, Id = r.ReadUInt32(), SrcSize = r.ReadInt32(), DstSize = r.ReadInt32(), SrcSha = r.ReadBytes(20), Ops = r.ReadInt32(), OpsAt = r.ReadInt64(), DataAt = r.ReadInt64() });
             }
         }
         public byte[] Apply(MovieDelta m, byte[] src)
         {
-            using (var f = File.OpenRead(path))
+            using (var f = File.OpenRead(m.File))
             {
                 var ops = Bin.Read(f, m.OpsAt, 8 * m.Ops);
                 f.Position = m.DataAt;
@@ -374,7 +387,9 @@ namespace CNVoice
     class Mod
     {
         public const string StateFile = "CNVoice.json", Backup = "CNVoice_backup";
-        public readonly string Files, Version;
+        public readonly string Files;
+        public readonly Updates Up;
+        public string Version { get { return Up.NowVersion; } }
         public Action<string> Log = s => { };
         public Action<double> Progress = d => { };
         public readonly List<string> Notes = new List<string>();
@@ -383,7 +398,7 @@ namespace CNVoice
         public Mod(string files)
         {
             Files = files;
-            Version = Convert.ToString(new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(files, "package.json"), Encoding.UTF8))["version"]);
+            Up = new Updates(files, new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(files, "package.json"), Encoding.UTF8)));
             Comps = new List<Comp> {
                 new Comp { Id = "unit",  Name = "单位语音",       Note = "选中、移动、攻击时的语音" },
                 new Comp { Id = "eva",   Name = "播报与战役语音", Note = "三套 EVA、任务对话、教学关" },
@@ -474,6 +489,9 @@ namespace CNVoice
         static string Str(Dictionary<string, object> s, string k) { object v; return s.TryGetValue(k, out v) ? v as string : null; }
         public List<string> Installed(Game g) { return List(State(g.Dir), g.Kind); }
         public string InstalledVersion(Game g) { return Str(State(g.Dir), "version"); }
+        public string InstalledBuild(Game g) { return Str(State(g.Dir), "build") ?? ""; }
+
+        public bool Behind(Game g) { return Installed(g).Count > 0 && string.CompareOrdinal(InstalledBuild(g), Up.NowBuild) < 0; }
 
         public static List<string> Running(string dir)
         {
@@ -537,11 +555,10 @@ namespace CNVoice
             if (comps.Count == 0) { Drop(g, s, key); return; }
             Log(g.Label + "：合成语音包……");
             var name = FreeMix(g, s, key);
-            var pak = new VoicePak(Path.Combine(Files, "voice.pak"));
+            var pak = new VoicePak(Path.Combine(Files, "voice.pak"), Up.Overlay("voice"));
             var files = new Dictionary<uint, Func<byte[]>>();
             var sizes = new Dictionary<uint, int>();
             using (var f = File.OpenRead(Path.Combine(g.Dir, g.Yr ? "langmd.mix" : "language.mix")))
-            using (var v = pak.Open())
             {
                 var m = new Mix(f).Sub(g.Yr ? "audiomd.mix" : "audio.mix");
                 byte[] idx = m.Get("audio.idx"), bag = m.Get("audio.bag");
@@ -555,7 +572,7 @@ namespace CNVoice
                     if (at.TryGetValue(c.Name, out i)) swap[i] = c;
                     else if (m.Has(c.Name + ".wav"))
                     {
-                        var w = VoicePak.Wav(Bin.Read(v, c.At, c.Size), c.Samples);
+                        var w = VoicePak.Wav(VoicePak.Read(c), c.Samples);
                         uint id = Mix.Id(c.Name + ".wav");
                         files[id] = () => w; sizes[id] = w.Length;
                     }
@@ -568,7 +585,7 @@ namespace CNVoice
                     int off = (int)o.Length;
                     if (swap.TryGetValue(i, out c))
                     {
-                        d = Bin.Read(v, c.At, c.Size); o.Write(d, 0, d.Length);
+                        d = VoicePak.Read(c); o.Write(d, 0, d.Length);
                         BitConverter.GetBytes(22050).CopyTo(idx, h + 24); BitConverter.GetBytes(12).CopyTo(idx, h + 28); BitConverter.GetBytes(512).CopyTo(idx, h + 32);
                         BitConverter.GetBytes(d.Length).CopyTo(idx, h + 20);
                     }
@@ -605,7 +622,7 @@ namespace CNVoice
         {
             string key = g.Kind + "_movie";
             if (!want) { Drop(g, s, key); return; }
-            var pak = new MoviePak(Path.Combine(Files, "movie.pak"));
+            var pak = new MoviePak(Path.Combine(Files, "movie.pak"), Up.Overlay("movie"));
             var have = pak.Items.ToLookup(m => m.Id);
             var files = new Dictionary<uint, Func<byte[]>>();
             var sizes = new Dictionary<uint, int>();
@@ -649,7 +666,7 @@ namespace CNVoice
         {
             var names = g.Yr ? new[] { "ra2md.csf", "subtitlemd.txt" } : new[] { "ra2.csf", "subtitle.txt" };
             foreach (var n in names)
-                if (want) Swap(g.Dir, n, File.ReadAllBytes(Path.Combine(Files, "text", n)));
+                if (want) Swap(g.Dir, n, File.ReadAllBytes(Up.Overlay(n) ?? Path.Combine(Files, "text", n)));
                 else Restore(g.Dir, n);
         }
         void Font(string dir, bool want)                          // 两个游戏共用一个字库
@@ -663,10 +680,9 @@ namespace CNVoice
         {
             var folder = Path.Combine(dir, "Taunts");
             if (!Directory.Exists(folder)) { if (want) Notes.Add("游戏里没有 Taunts 文件夹，跳过了嘲讽语音"); return; }
-            var pak = new VoicePak(Path.Combine(Files, "voice.pak"));
-            using (var v = pak.Open())
-                foreach (var c in pak.Clips.Where(c => c.Comp == "taunt"))
-                    if (want) Swap(dir, "Taunts\\" + c.Name + ".wav", VoicePak.Wav(Bin.Read(v, c.At, c.Size), c.Samples));
+            var pak = new VoicePak(Path.Combine(Files, "voice.pak"), Up.Overlay("voice"));
+            foreach (var c in pak.Clips.Where(c => c.Comp == "taunt"))
+                    if (want) Swap(dir, "Taunts\\" + c.Name + ".wav", VoicePak.Wav(VoicePak.Read(c), c.Samples));
                     else Restore(dir, "Taunts\\" + c.Name + ".wav");
         }
 
@@ -692,14 +708,14 @@ namespace CNVoice
                 if (!want.Contains(id) && !had.Contains(id)) return;
                 act();
                 done.Remove(id); if (want.Contains(id)) done.Add(id);
-                s[g.Kind] = done; s["version"] = Version; Save(g.Dir, s);
+                s[g.Kind] = done; s["version"] = Version; s["build"] = Up.NowBuild; Save(g.Dir, s);
             };
             Progress(0);
             if (new[] { "unit", "eva" }.Any(x => want.Contains(x) || had.Contains(x)))
             {
                 Voice(g, s, want);
                 foreach (var id in new[] { "unit", "eva" }) { done.Remove(id); if (want.Contains(id)) done.Add(id); }
-                s[g.Kind] = done; s["version"] = Version; Save(g.Dir, s);
+                s[g.Kind] = done; s["version"] = Version; s["build"] = Up.NowBuild; Save(g.Dir, s);
             }
             step("text", () => { Log(g.Label + "：更换文字……"); Text(g, want.Contains("text")); Font(g.Dir, want.Contains("text") || other.Contains("text")); });
             step("taunt", () => { Log(g.Label + "：更换嘲讽语音……"); Taunts(g.Dir, want.Contains("taunt") || other.Contains("taunt")); });

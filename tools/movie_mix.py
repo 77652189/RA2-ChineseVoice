@@ -4,6 +4,7 @@
 """
 import argparse
 import concurrent.futures
+import hashlib
 import json
 import os
 import re
@@ -147,7 +148,9 @@ def CC(t):
 
 def cached(name, rows, pick, wav, reuse):
     """mix(), or its earlier result when neither the lines nor the chosen takes changed (--reuse)."""
-    key = json.dumps([rows, [pick.get(r['key']) for r in rows]], ensure_ascii=False, sort_keys=True)
+    takes = [os.path.join(M, 'cand', pick[r['key']]) for r in rows if r['key'] in pick]    # by content: a redubbed take keeps its name
+    sums = [hashlib.sha1(open(t, 'rb').read()).hexdigest() for t in takes]
+    key = json.dumps([rows, sums], ensure_ascii=False, sort_keys=True)
     p = os.path.join(M, 'out', name + '.json')
     if reuse and os.path.exists(p) and os.path.exists(p[:-5] + '.bik'):
         old = json.load(open(p, encoding='utf-8'))

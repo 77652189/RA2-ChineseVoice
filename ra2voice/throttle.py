@@ -20,11 +20,16 @@ CFG = _SHARED_CFG if os.path.exists(_SHARED_CFG) else os.path.join(ROOT, 'gpu_li
 
 
 def config():
-    try:
-        with open(CFG, encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
+    """The shared limit; a gpu_limit.json in this repository can only make it stricter (the user is gaming)."""
+    out = {}
+    for p in dict.fromkeys((CFG, os.path.join(ROOT, 'gpu_limit.json'))):
+        try:
+            with open(p, encoding='utf-8') as f:
+                for k, v in json.load(f).items():
+                    out[k] = min(v, out.get(k, v))
+        except (OSError, ValueError):
+            pass
+    return out
 
 
 def setup(torch=None, owner='RA3-ChineseVoice'):

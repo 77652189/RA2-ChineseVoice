@@ -16,6 +16,7 @@ __pycache__/
 !/lines/zh/
 !/lines/movie_timbre.json
 !/lines/locked.json
+!/lines/pronounce.json
 !/lines/movie_locked.json
 !/lines/text/
 /lines/text/base.tsv

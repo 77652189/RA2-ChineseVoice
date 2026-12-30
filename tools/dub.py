@@ -19,13 +19,14 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 RA3 = os.path.join(os.path.dirname(ROOT), 'RA3Modding', 'RA3-ChineseVoice')
 TTS = os.path.join(RA3, 'third_party', 'index-tts')
-PRONOUNCE = os.path.join(RA3, 'work', 'terms', 'pronounce.json')
+PRONOUNCE = (os.path.join(ROOT, 'lines', 'pronounce.json'), os.path.join(RA3, 'work', 'terms', 'pronounce.json'))    # ours first
 
 
 def tts_text(t):
-    for r in json.load(open(PRONOUNCE, encoding='utf-8')):
-        if 'assets' not in r:
-            t = re.sub(r['pattern'], r['to'], t)
+    for p in PRONOUNCE:
+        for r in json.load(open(p, encoding='utf-8')):
+            if 'assets' not in r:
+                t = re.sub(r['pattern'], r['to'], t)
     return t
 
 
